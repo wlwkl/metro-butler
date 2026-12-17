@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地铁管家 · 页面不存在</title>
+<style>body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#071f3a;color:#e6f0ff;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}div{text-align:center}a{color:#57b6ff}</style>
+</head>
+<body><div><h1>404 · 页面不存在</h1>
+<p>正在返回地铁管家官网…</p>
+<p><a id="homeLink" href="./">手动返回首页</a></p></div>
+<script>
+  // GitHub Pages 项目站点形如 /仓库名/，按前两段路径回到站点根目录
+  (function () {
+    var root = location.origin + '/' + (location.pathname.split('/')[1] || '') + '/';
+    document.getElementById('homeLink').href = root;
+    if (!sessionStorage.getItem('metro404')) {
+      sessionStorage.setItem('metro404', '1');
+      location.replace(root);
+    }
+  })();
+</script></body></html>

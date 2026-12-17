@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071f3a">
+  <meta name="description" content="地铁管家 —— 把地铁候车的 3–8 分钟，变成可积累、可兑换、可公益捐赠的时间资产。">
+  <title>地铁管家 · 把等待时间，铸造成时间资产</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollBar"></span></div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="地铁管家首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="1" y="1" width="38" height="38" rx="12" stroke="currentColor" stroke-width="2"/>
+            <path d="M9 27.5 15.5 12l4.7 10.4L25 12l6 15.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="20" cy="31.5" r="2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>地铁管家</strong>
+          <small>METRO BUTLER</small>
+        </span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="主导航">
+        <a href="#about">为什么是现在</a>
+        <a href="#features">产品能力</a>
+        <a href="#flow">一次候车</a>
+        <a href="#business">商业飞轮</a>
+        <a href="#roadmap">发展路径</a><a href="app/index.html">产品体验</a>
+        <a class="nav-cta" href="app/index.html">进入产品 <span aria-hidden="true">↗</span></a>
+      </nav>
+
+      <button class="menu-btn" id="menuBtn" aria-label="打开导航菜单" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <svg class="hero-map" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="routeGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#5fd4ff" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#5fd4ff" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#5fd4ff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="routeGrad2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2e8bff" stop-opacity=".42"/>
+              <stop offset="1" stop-color="#5fd4ff" stop-opacity=".08"/>
+            </linearGradient>
+          </defs>
+          <g fill="none" stroke-linecap="round">
+            <path d="M-80 640 C 180 640, 220 520, 430 520 S 700 590, 860 470 S 1180 310, 1520 380" stroke="url(#routeGrad)" stroke-width="1.5"/>
+            <path d="M-60 780 C 240 700, 360 800, 620 705 S 980 500, 1520 570" stroke="url(#routeGrad2)" stroke-width="1.2"/>
+            <path d="M240 -40 C 310 180, 220 310, 380 440 S 600 700, 560 960" stroke="#2e8bff" stroke-opacity=".22" stroke-width="1.2"/>
+            <path d="M1080 -30 C 990 170, 1080 290, 980 420 S 870 680, 930 960" stroke="#5fd4ff" stroke-opacity=".18" stroke-width="1.2"/>
+          </g>
+          <g fill="#8be4ff" opacity=".55">
+            <circle cx="430" cy="520" r="3"/><circle cx="860" cy="470" r="3"/>
+            <circle cx="1150" cy="332" r="2.5"/><circle cx="620" cy="705" r="2.5"/>
+            <circle cx="980" cy="555" r="2.5"/><circle cx="380" cy="440" r="2"/>
+          </g>
+          <path id="heroRoute" d="M-80 640 C 180 640, 220 520, 430 520 S 700 590, 860 470 S 1180 310, 1520 380" fill="none"/>
+          <circle r="5" fill="#c9f4ff">
+            <animateMotion dur="16s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#heroRoute"/>
+            </animateMotion>
+          </circle>
+        </svg>
+        <div class="hero-glow glow-a"></div>
+        <div class="hero-glow glow-b"></div>
+        <div class="hero-grid"></div>
+      </div>
+
+      <div class="container hero-grid-layout">
+        <div class="hero-copy">
+          <div class="eyebrow light"><span class="pulse-dot"></span> 城市轨道交通 · 候车场景运营平台</div>
+          <h1>把等待时间<br>铸造成<span class="grad-text">时间资产</span></h1>
+          <p class="hero-lead">面向地铁候车 3–8 分钟的碎片时间，用一个微信小程序，把“只能刷手机”的等待，变成可参与、可积累、可兑换、可捐赠的时间币。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="app/index.html">进入产品 <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost btn-lg" href="#flow"><span class="play-icon" aria-hidden="true">▷</span> 一次候车全流程</a>
+          </div>
+          <div class="hero-meta">
+            <span><i class="meta-line"></i> 微信小程序</span>
+            <span>到站预测</span>
+            <span>时间币体系</span>
+            <span>商家任务</span>
+          </div>
+        </div>
+
+        <div class="hero-visual" id="heroVisual">
+          <div class="orbit orbit-1" aria-hidden="true"></div>
+          <div class="orbit orbit-2" aria-hidden="true"></div>
+
+          <div class="float-card float-a">
+            <span class="float-ic">▲</span>
+            <div><strong>预测命中</strong><small>+20 时间币</small></div>
+          </div>
+          <div class="float-card float-b">
+            <span class="float-ic cyan">◎</span>
+            <div><strong>同站 PK</strong><small>本周第 3 名</small></div>
+          </div>
+
+          <div class="phone" aria-label="地铁管家小程序界面预览">
+            <div class="phone-screen">
+              <div class="phone-status"><span>9:41</span><span class="status-icons">▮▮▮ ⌁ ▰</span></div>
+              <div class="app-top">
+                <div>
+                  <span class="app-kicker">METRO LINE 01</span>
+                  <strong>十三号街 <em>→</em> 青年大街</strong>
+                </div>
+                <span class="app-avatar">M</span>
+              </div>
+
+              <div class="arrival-card">
+                <div class="arrival-head"><span>下一班列车</span><span class="live"><i></i> 实时</span></div>
+                <div class="arrival-time">02<span>:</span>18</div>
+                <div class="arrival-sub">预计 2 分 18 秒后到站 · 车厢较空</div>
+                <div class="arrival-track"><span></span><i></i><i></i><i></i><b></b></div>
+                <div class="arrival-stops"><span>十三号街</span><span>青年大街</span></div>
+              </div>
+
+              <div class="guess-card">
+                <div class="guess-head">
+                  <div><span class="mini-label">等车挑战</span><strong>猜猜列车几点到？</strong></div>
+                  <span class="reward">+20 <small>币</small></span>
+                </div>
+                <div class="guess-options">
+                  <button type="button">2:00</button>
+                  <button type="button" class="picked">2:20</button>
+                  <button type="button">2:40</button>
+                </div>
+              </div>
+
+              <div class="coin-row">
+                <div><span class="coin-icon">T</span><div><small>我的时间币</small><strong>1,280</strong></div></div>
+                <span class="coin-more">兑换 ›</span>
+              </div>
+
+              <div class="mini-grid">
+                <div class="mini-tile"><span>◎</span><small>同站 PK</small><b>第 3 名</b></div>
+                <div class="mini-tile"><span>✦</span><small>等待盲盒</small><b>待拆 2 个</b></div>
+              </div>
+
+              <div class="app-tabbar">
+                <span class="active">首页</span><span>任务</span><span>时间币</span><span>我的</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="visual-caption">
+            <span class="caption-line"></span>
+            让等待，有反馈
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-stats container">
+        <div class="stat">
+          <strong><span class="count" data-target="504">0</span><em>份</em></strong>
+          <span>有效问卷 · 沈阳地区</span>
+        </div>
+        <div class="stat">
+          <strong><span class="count" data-target="82">0</span><em>%</em></strong>
+          <span>愿意在候车时参与互动</span>
+        </div>
+        <div class="stat">
+          <strong><span class="count" data-target="76">0</span><em>%</em></strong>
+          <span>对“等待换权益”感兴趣</span>
+        </div>
+        <div class="stat">
+          <strong><span class="count" data-target="8">0</span><em>min</em></strong>
+          <span>最长可被激活的等待</span>
+        </div>
+      </div>
+
+      <a class="scroll-cue" href="#about" aria-label="向下滚动">
+        <span>SCROLL</span><i></i>
+      </a>
+    </section>
+
+    <!-- WHY NOW -->
+    <section class="section about" id="about">
+      <div class="container">
+        <div class="section-head split">
+          <div>
+            <div class="eyebrow"><span></span> WHY NOW / 为什么是现在</div>
+            <h2>同一段等待，<br><span class="ink-blue">三端都有未被满足的需求</span></h2>
+          </div>
+          <p class="section-intro">每天发生、却从未被认真设计过的 3–8 分钟。对乘客是焦虑，对商家是浪费，对交通运营方是沉睡的体验数据。</p>
+        </div>
+
+        <div class="pain-grid">
+          <article class="pain-card reveal">
+            <div class="pain-top"><span class="pain-index">01</span><span class="pain-ic">◌</span></div>
+            <h3>乘客端</h3>
+            <p>进站后只能刷手机，与“等车”本身零互动；等再多次也没有记录，更没有回报。</p>
+            <div class="pain-quote">“这 3 分钟，能不能不只是等？”</div>
+          </article>
+          <article class="pain-card reveal" style="--delay:.08s">
+            <div class="pain-top"><span class="pain-index">02</span><span class="pain-ic">⌁</span></div>
+            <h3>商家端</h3>
+            <p>站内大屏不知道谁会经过、何时经过；投了钱，也说不清哪一笔真正带来了到店消费。</p>
+            <div class="pain-quote">“离店只有 50 米，却触达不到。”</div>
+          </article>
+          <article class="pain-card reveal" style="--delay:.16s">
+            <div class="pain-top"><span class="pain-index">03</span><span class="pain-ic">▤</span></div>
+            <h3>交通端</h3>
+            <p>客流数据只用于排班调度，乘客体验无人采集；说不清哪个站、哪个时段体验最差。</p>
+            <div class="pain-quote">“有客流数据，没有体验数据。”</div>
+          </article>
+        </div>
+
+        <div class="about-strip reveal">
+          <div class="strip-label">我们的切口</div>
+          <p>没有人对“等的这几分钟怎么过”负责。地铁管家把这三端接进同一个场景：<strong>乘客要回报，商家要客流，交通方要体验数据。</strong></p>
+          <span class="strip-arrow" aria-hidden="true">→</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section features" id="features">
+      <div class="container">
+        <div class="section-head center">
+          <div class="eyebrow"><span></span> PRODUCT / 产品能力</div>
+          <h2>五大核心功能，<br><span class="ink-blue">围绕一次候车展开</span></h2>
+          <p class="section-intro">不是再做一个查询工具，而是把候车时间做成一个有反馈、有沉淀、可结算的运营场景。</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card feature-main reveal">
+            <div class="feature-head"><span class="feature-no">01</span><span class="icon-wrap"><svg><use href="#i-target"/></svg></span></div>
+            <h3>到站预测挑战</h3>
+            <p>预测下一班列车到达时间，误差越小，奖励越高。等待从此变成一场有即时反馈的游戏。</p>
+            <div class="feature-demo">
+              <span class="demo-chip">下一班 2:18</span>
+              <div class="demo-options"><span>2:00</span><span class="on">2:20</span><span>2:40</span></div>
+            </div>
+            <div class="feature-foot"><span>参与率</span><b>预测命中率</b><i>→</i></div>
+          </article>
+
+          <article class="feature-card reveal" style="--delay:.06s">
+            <div class="feature-head"><span class="feature-no">02</span><span class="icon-wrap"><svg><use href="#i-spark"/></svg></span></div>
+            <h3>AI 等待助手</h3>
+            <p>按剩余等待时长分层推送：2 分钟快问快答，5 分钟拥堵竞猜，10 分钟沿线探店。</p>
+            <div class="feature-foot"><span>任务完成率</span><b>人均时长</b><i>→</i></div>
+          </article>
+
+          <article class="feature-card reveal" style="--delay:.12s">
+            <div class="feature-head"><span class="feature-no">03</span><span class="icon-wrap"><svg><use href="#i-coin"/></svg></span></div>
+            <h3>时间币 TimeCoin</h3>
+            <p>签到、预测、任务与邀请均可获得。可兑换商家权益、乘车券，也可捐赠公益项目。</p>
+            <div class="coin-float"><span>T</span><b>1,280</b><small>时间币</small></div>
+            <div class="feature-foot"><span>发放 / 兑换比</span><b>过期率</b><i>→</i></div>
+          </article>
+
+          <article class="feature-card reveal" style="--delay:.06s">
+            <div class="feature-head"><span class="feature-no">04</span><span class="icon-wrap"><svg><use href="#i-users"/></svg></span></div>
+            <h3>同站实时 PK</h3>
+            <p>站点级周榜，按签到、命中率与任务完成度加权，激发同站乘客的胜负欲。</p>
+            <div class="pk-row">
+              <span class="rank">01</span><span class="rank-name">王同学</span><span class="rank-score">2,460</span>
+              <span class="rank">02</span><span class="rank-name">Momo</span><span class="rank-score">2,120</span>
+              <span class="rank me">03</span><span class="rank-name">我</span><span class="rank-score">1,280</span>
+            </div>
+            <div class="feature-foot"><span>周活跃</span><b>复访率</b><i>→</i></div>
+          </article>
+
+          <article class="feature-card reveal" style="--delay:.12s">
+            <div class="feature-head"><span class="feature-no">05</span><span class="icon-wrap"><svg><use href="#i-gift"/></svg></span></div>
+            <h3>商家惊喜盲盒</h3>
+            <p>把“发券”变成“拆礼物”：签到即抽，权益由周边商户供给，按实际核销结算。</p>
+            <div class="blindbox">
+              <div class="box-lid"></div><div class="box-body"><span>?</span></div>
+              <div class="box-spark s1"></div><div class="box-spark s2"></div><div class="box-spark s3"></div>
+            </div>
+            <div class="feature-foot"><span>签到率</span><b>券核销率</b><i>→</i></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLOW -->
+    <section class="section flow" id="flow">
+      <div class="container">
+        <div class="section-head split">
+          <div>
+            <div class="eyebrow"><span></span> JOURNEY / 一次候车</div>
+            <h2>从进站到上车，<br><span class="ink-blue">四次价值回收</span></h2>
+          </div>
+          <p class="section-intro">每一次等待都被记录，每一个动作都有反馈。用户、商家与交通方，在同一条时间线上完成价值交换。</p>
+        </div>
+
+        <div class="flow-track reveal">
+          <div class="flow-line"><span></span></div>
+          <div class="flow-step">
+            <span class="flow-no">01</span>
+            <h3>进站触发</h3>
+            <p>地铁信标 / 位置服务识别进站，小程序自动弹出“本次等待”卡片。</p>
+            <div class="flow-tag">0–10 秒</div>
+          </div>
+          <div class="flow-step">
+            <span class="flow-no">02</span>
+            <h3>预测与任务</h3>
+            <p>猜下一班到站时间，或领取 2 / 5 / 10 分钟轻任务，等待被立即填充。</p>
+            <div class="flow-tag">3–8 分钟</div>
+          </div>
+          <div class="flow-step">
+            <span class="flow-no">03</span>
+            <h3>时间币入账</h3>
+            <p>命中奖励、任务奖励、连签加成实时到账，形成可积累的数字资产。</p>
+            <div class="flow-tag">即时反馈</div>
+          </div>
+          <div class="flow-step">
+            <span class="flow-no">04</span>
+            <h3>兑换与公益</h3>
+            <p>兑换周边权益、乘车券，或捐给乡村阅读与劳动者关怀项目。</p>
+            <div class="flow-tag">离站后继续</div>
+          </div>
+        </div>
+
+        <div class="flow-note reveal">
+          <span class="note-ic">✦</span>
+          <p><strong>关键不是“杀时间”，而是把时间变成资产。</strong> 用户离开地铁后，时间币仍在账户里继续产生价值。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DARK DATA BAND -->
+    <section class="data-band">
+      <div class="data-bg" aria-hidden="true">
+        <span class="data-orbit"></span><span class="data-orbit small"></span>
+      </div>
+      <div class="container data-inner">
+        <div class="data-copy reveal">
+          <div class="eyebrow light"><span></span> TRACTION / 数据验证</div>
+          <h2>需求是真的，<br>但不能一刀切。</h2>
+          <p>504 份问卷与 30 人深访显示：18–27 岁 78% 在刷短视频，36–50 岁 63% 看资讯、42% 处理工作。内容与权益必须按人群分层。</p>
+          <a class="text-link light" href="#business">看看我们怎么分层运营 <span>→</span></a>
+        </div>
+        <div class="data-metrics">
+          <div class="metric reveal">
+            <strong>72<em>%</em></strong>
+            <span>单次等待 3–8 分钟</span>
+          </div>
+          <div class="metric reveal" style="--delay:.08s">
+            <strong>55<em>%</em></strong>
+            <span>每周乘地铁 7 次以上</span>
+          </div>
+          <div class="metric reveal" style="--delay:.16s">
+            <strong>3<em>端</em></strong>
+            <span>用户 / 商家 / 交通运营方</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUSINESS -->
+    <section class="section business" id="business">
+      <div class="container">
+        <div class="section-head split">
+          <div>
+            <div class="eyebrow"><span></span> BUSINESS / 商业飞轮</div>
+            <h2>用户流量 + 商业服务<br><span class="ink-blue">+ 数据价值</span></h2>
+          </div>
+          <p class="section-intro">三个收入引擎共用同一套账户、时间币账本与行为数据。这也是能算清 ROI、能对外结算的前提。</p>
+        </div>
+
+        <div class="business-layout">
+          <div class="flywheel reveal" aria-label="商业飞轮示意图">
+            <svg class="fly-lines" viewBox="0 0 460 460" fill="none" aria-hidden="true">
+              <circle cx="230" cy="230" r="142" stroke="#cfe7fb" stroke-width="1.5" stroke-dasharray="4 8"/>
+              <path d="M230 88 A142 142 0 0 1 372 230" stroke="#2e8bff" stroke-width="2" stroke-linecap="round"/>
+              <path d="M372 230 A142 142 0 0 1 230 372" stroke="#5fd4ff" stroke-width="2" stroke-linecap="round"/>
+              <path d="M230 372 A142 142 0 0 1 88 230" stroke="#2e8bff" stroke-width="2" stroke-linecap="round"/>
+              <path d="M88 230 A142 142 0 0 1 230 88" stroke="#5fd4ff" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div class="fly-center"><span>价值</span><strong>飞轮</strong><small>FLYWHEEL</small></div>
+            <div class="fly-node n1"><b>用户增长</b><small>校园 / 社媒 / 站内</small></div>
+            <div class="fly-node n2"><b>商家入驻</b><small>周边权益池</small></div>
+            <div class="fly-node n3"><b>留存提升</b><small>每天打开的理由</small></div>
+            <div class="fly-node n4"><b>数据沉淀</b><small>越用越准</small></div>
+          </div>
+
+          <div class="revenue reveal" style="--delay:.1s">
+            <div class="rev-head"><span>三条收入线</span><small>REVENUE MIX</small></div>
+            <div class="rev-item">
+              <div class="rev-top"><b>商家推广费</b><strong>60<em>%</em></strong></div>
+              <div class="rev-bar"><span style="--w:60%"></span></div>
+              <p>站点 × 时段投放，替代站内硬广</p>
+            </div>
+            <div class="rev-item">
+              <div class="rev-top"><b>消费分成</b><strong>20<em>%</em></strong></div>
+              <div class="rev-bar"><span style="--w:20%"></span></div>
+              <p>领券到店核销后按比例抽成</p>
+            </div>
+            <div class="rev-item">
+              <div class="rev-top"><b>数据增值</b><strong>20<em>%</em></strong></div>
+              <div class="rev-bar"><span style="--w:20%"></span></div>
+              <p>脱敏客流洞察，服务选址与投放</p>
+            </div>
+            <div class="rev-note">
+              <span>●</span> 三个模块共用一套账户、时间币账本与行为数据。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section class="section roadmap" id="roadmap">
+      <div class="container">
+        <div class="section-head center">
+          <div class="eyebrow"><span></span> ROADMAP / 发展路径</div>
+          <h2>先跑通一座城，<br><span class="ink-blue">再复制到更多站台</span></h2>
+        </div>
+
+        <div class="roadmap-track reveal">
+          <div class="road-line"><span></span></div>
+          <div class="road-step">
+            <div class="road-dot"><i></i></div>
+            <span class="road-time">0–1 年</span>
+            <h3>产品验证</h3>
+            <p>聚焦沈阳试点，跑通“预测—任务—时间币—兑换”闭环，形成标准化运营模型。</p>
+            <span class="road-status">正在发生</span>
+          </div>
+          <div class="road-step">
+            <div class="road-dot"><i></i></div>
+            <span class="road-time">1–3 年</span>
+            <h3>市场扩张</h3>
+            <p>沈阳 + 大连双城，搭建区域运营中心，规模与营收同步增长。</p>
+            <span class="road-status">下一站</span>
+          </div>
+          <div class="road-step">
+            <div class="road-dot"><i></i></div>
+            <span class="road-time">3–5 年</span>
+            <h3>生态建设</h3>
+            <p>从地铁扩展到公交、机场等公共等待场景，构建城市级等待生态。</p>
+            <span class="road-status">长期</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section" id="cta">
+      <div class="container">
+        <div class="cta-card reveal">
+          <div class="cta-bg" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <svg viewBox="0 0 800 400" preserveAspectRatio="none">
+              <path d="M-40 300 C 160 300, 180 180, 380 210 S 650 120, 860 180" fill="none" stroke="#8be4ff" stroke-opacity=".3" stroke-width="1.5"/>
+              <path d="M-20 350 C 200 340, 290 260, 480 280 S 700 220, 850 250" fill="none" stroke="#ffffff" stroke-opacity=".12" stroke-width="1"/>
+            </svg>
+          </div>
+          <div class="cta-copy">
+            <div class="eyebrow light"><span></span> NEXT STOP / 下一站</div>
+            <h2>把下一班车的 3 分钟，<br>变成你的第一笔<span>时间资产</span>。</h2>
+            <p>地铁管家正在寻找试点站点、周边商户与城市交通合作伙伴。</p>
+            <div class="cta-actions">
+              <a class="btn btn-white btn-lg" href="#top">回到顶部 <span>↑</span></a>
+              <a class="btn btn-ghost btn-lg" href="#features">再看一遍产品</a>
+            </div>
+          </div>
+          <div class="cta-mark" aria-hidden="true">
+            <div class="cta-logo">M</div>
+            <span>METRO<br>BUTLER</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark small" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="1" y="1" width="38" height="38" rx="12" stroke="currentColor" stroke-width="2"/>
+            <path d="M9 27.5 15.5 12l4.7 10.4L25 12l6 15.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="20" cy="31.5" r="2" fill="currentColor"/>
+          </svg>
+        </span>
+        <div><strong>地铁管家</strong><small>METRO BUTLER · 把等待变成资产</small></div>
+      </div>
+      <div class="footer-links">
+        <a href="#about">项目背景</a><a href="#features">产品能力</a><a href="#business">商业飞轮</a><a href="#roadmap">发展路径</a><a href="app/index.html">产品体验</a>
+      </div>
+      <div class="footer-meta"><span>第十二届 CFCC · 商业创意团队赛</span><span>© 2026 地铁管家</span></div>
+    </div>
+  </footer>
+
+  <!-- icon sprite -->
+  <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <path d="M12 2.8c.8 4.4 2.6 6.2 7 7-4.4.8-6.2 2.6-7 7-.8-4.4-2.6-6.2-7-7 4.4-.8 6.2-2.6 7-7Z"/>
+      <path d="M19.5 15.2c.3 1.9 1.1 2.7 3 3-1.9.3-2.7 1.1-3 3-.3-1.9-1.1-2.7-3-3 1.9-.3 2.7-1.1 3-3Z"/>
+    </symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <circle cx="12" cy="12" r="8.2"/><path d="M8.5 8.5h5.2a2.2 2.2 0 0 1 0 4.4H9.8v2.6h6.4M8.5 12.9h5.8"/>
+    </symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <circle cx="9" cy="8" r="3"/><path d="M3.8 19c0-2.9 2.3-5.2 5.2-5.2s5.2 2.3 5.2 5.2"/>
+      <circle cx="17" cy="9.3" r="2.3"/><path d="M16.2 13.8c2.3.1 4 2 4 4.2"/>
+    </symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <path d="M3.5 9.5h17v3h-17zM5 12.5V21h14v-8.5M12 9.5V21"/>
+      <path d="M12 9.5C10 9.5 8 8.5 8 6.6 8 5.2 9 4.3 10.2 4.3c1.8 0 2.3 2.2 2.3 5.2ZM12 9.5c2 0 4-1 4-2.9 0-1.4-1-2.3-2.2-2.3-1.8 0-2.3 2.2-2.3 5.2Z"/>
+    </symbol>
+  </svg>
+
+  <script src="script.js"></script>
+</body>
+</html>

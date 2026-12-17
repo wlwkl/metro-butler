@@ -1,0 +1,414 @@
+/* ============================================================
+   地铁管家 · 蓝白主题皮肤
+   在原有功能与结构不变的前提下，把深色界面切换为蓝白视觉。
+   ============================================================ */
+
+:root {
+  --bw-navy: #071f3a;
+  --bw-ink: #0a2540;
+  --bw-ink-soft: #244866;
+  --bw-blue: #1668e3;
+  --bw-blue-deep: #0b4f9e;
+  --bw-sky: #2e8bff;
+  --bw-cyan: #5fd4ff;
+  --bw-ice: #f2f9ff;
+  --bw-line: #d8eafa;
+  --bw-line-strong: #b9d9f1;
+  --bw-muted: #68839a;
+  --bw-muted-2: #8fa7ba;
+  --bw-shadow: 0 18px 50px rgba(18, 68, 116, .09);
+  --bw-shadow-blue: 0 14px 34px rgba(22, 104, 227, .18);
+}
+
+html {
+  background: #eef8ff;
+}
+
+body {
+  background:
+    radial-gradient(900px 500px at 6% 0%, rgba(95, 212, 255, .16), transparent 58%),
+    radial-gradient(900px 600px at 100% 12%, rgba(46, 139, 255, .13), transparent 60%),
+    linear-gradient(180deg, #f7fcff 0%, #eef8ff 48%, #f7fbff 100%) !important;
+  color: var(--bw-ink) !important;
+  font-family: "Alibaba PuHuiTi 3.0", "HarmonyOS Sans SC", "MiSans",
+               "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(30, 120, 200, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 120, 200, .045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .7), transparent 80%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .7), transparent 80%);
+}
+
+::selection {
+  background: #bfeaff;
+  color: var(--bw-navy);
+}
+
+/* ---------- 顶部导航 ---------- */
+header.glass {
+  background: rgba(255, 255, 255, .9) !important;
+  border-color: var(--bw-line) !important;
+  box-shadow: 0 10px 34px rgba(18, 68, 116, .07) !important;
+  backdrop-filter: saturate(160%) blur(18px) !important;
+  -webkit-backdrop-filter: saturate(160%) blur(18px) !important;
+}
+
+header.glass::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #a9e9ff 24%, var(--bw-blue) 50%, #a9e9ff 76%, transparent);
+  opacity: .55;
+  pointer-events: none;
+}
+
+header h1 {
+  color: var(--bw-ink) !important;
+}
+
+header h1 + span {
+  background: #e9f5ff !important;
+  border-color: #cbe6f9 !important;
+  color: var(--bw-blue) !important;
+}
+
+header p {
+  color: var(--bw-muted) !important;
+}
+
+/* 品牌方块保持蓝蓝渐变，但不再偏紫 */
+header .bg-gradient-to-br.from-sky-500.to-indigo-600 {
+  background-image: linear-gradient(135deg, #1668e3, #0b4f9e) !important;
+  box-shadow: 0 8px 20px rgba(22, 104, 227, .2) !important;
+}
+
+/* 导航按钮 */
+.nav-btn {
+  background: rgba(255, 255, 255, .68) !important;
+  border-color: var(--bw-line) !important;
+  color: #476a86 !important;
+}
+
+.nav-btn:hover {
+  background: #eef8ff !important;
+  border-color: #a9d2f2 !important;
+  color: var(--bw-blue) !important;
+}
+
+.nav-btn.active {
+  background: linear-gradient(100deg, #1668e3, #0b4f9e) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 9px 22px rgba(22, 104, 227, .22) !important;
+}
+
+/* 导航里的角标 */
+.nav-btn .bg-amber-500\/20,
+.nav-btn .bg-rose-500\/20 {
+  background: #e5f3ff !important;
+  color: var(--bw-blue) !important;
+}
+
+/* ---------- 玻璃卡片 ---------- */
+.glass {
+  background: rgba(255, 255, 255, .9) !important;
+  border: 1px solid var(--bw-line) !important;
+  box-shadow: var(--bw-shadow) !important;
+  backdrop-filter: saturate(150%) blur(16px) !important;
+  -webkit-backdrop-filter: saturate(150%) blur(16px) !important;
+}
+
+.glass-card {
+  background: linear-gradient(155deg, #fbfdff, #f1f9ff) !important;
+  border: 1px solid #dceefb !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 8px 24px rgba(26, 90, 144, .035) !important;
+}
+
+.glass-card:hover {
+  border-color: #c4e2f7 !important;
+}
+
+/* 页面切换过渡 */
+.page-section:not(.hidden) {
+  animation: bw-page-in .36s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+@keyframes bw-page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 深色 slate → 白/冰蓝 ---------- */
+[class~="bg-slate-900"] { background-color: #ffffff !important; }
+[class~="bg-slate-900/90"] { background-color: #f7fcff !important; }
+[class~="bg-slate-900/60"] { background-color: #f5fbff !important; }
+[class~="bg-slate-800"] { background-color: #eff8ff !important; }
+[class~="bg-slate-700"] { background-color: #e4f2ff !important; }
+[class~="bg-slate-600"] { background-color: #d5ebfb !important; }
+[class~="hover:bg-slate-700"]:hover { background-color: #d8ecff !important; }
+[class~="accent-amber-500"] { accent-color: var(--bw-blue) !important; }
+[class~="bg-slate-950"] { background-color: #ffffff !important; }
+
+[class~="border-slate-800"],
+[class~="border-slate-800/80"],
+[class~="border-slate-800/90"],
+[class~="border-slate-700"],
+[class~="border-slate-700/80"],
+[class~="border-slate-600"] {
+  border-color: var(--bw-line) !important;
+}
+
+[class~="divide-slate-800/60"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2f0fb !important;
+}
+
+/* ---------- 文字层级 ---------- */
+[class~="text-slate-100"],
+[class~="text-slate-200"] { color: var(--bw-ink) !important; }
+[class~="text-slate-300"] { color: var(--bw-ink-soft) !important; }
+[class~="text-slate-400"] { color: var(--bw-muted) !important; }
+[class~="text-slate-500"] { color: var(--bw-muted-2) !important; }
+[class~="text-slate-950"] { color: #ffffff !important; }
+
+/* ---------- 蓝色强调 ---------- */
+[class~="text-sky-300"],
+[class~="text-sky-400"] { color: var(--bw-blue) !important; }
+[class~="text-amber-300"],
+[class~="text-amber-300/80"],
+[class~="text-amber-300/90"],
+[class~="text-amber-400"],
+[class~="text-indigo-300"] { color: var(--bw-blue) !important; }
+[class~="text-rose-300"],
+[class~="text-rose-400"] { color: var(--bw-blue) !important; }
+[class~="text-emerald-300"],
+[class~="text-emerald-400"] { color: #0d8fb3 !important; }
+
+[class~="hover:text-white"]:hover { color: var(--bw-blue) !important; }
+
+/* ---------- 蓝色替代琥珀色 ---------- */
+[class~="bg-amber-500/10"],
+[class~="bg-amber-500/15"],
+[class~="bg-amber-500/20"] { background-color: #eaf5ff !important; }
+[class~="bg-amber-500/30"] { background-color: #d9efff !important; }
+[class~="hover:bg-amber-500/20"]:hover,
+[class~="hover:bg-amber-500/30"]:hover { background-color: #def1ff !important; }
+
+[class~="border-amber-500/20"],
+[class~="border-amber-500/30"],
+[class~="border-amber-500/40"] { border-color: #c7e5fa !important; }
+
+[class~="bg-emerald-400"] { background-color: var(--bw-cyan) !important; }
+[class~="bg-emerald-500/10"],
+[class~="bg-emerald-500/15"],
+[class~="bg-emerald-500/20"] { background-color: #e8fbff !important; }
+[class~="hover:bg-emerald-500/25"]:hover { background-color: #d8f7ff !important; }
+[class~="border-emerald-500/25"],
+[class~="border-emerald-500/30"] { border-color: #b7e9f2 !important; }
+
+[class~="bg-rose-500/15"],
+[class~="bg-rose-500/20"] { background-color: #edf7ff !important; }
+[class~="hover:bg-rose-500/25"]:hover { background-color: #e0f2ff !important; }
+[class~="border-rose-500/30"] { border-color: #c4e5fa !important; }
+
+[class~="bg-indigo-500/15"] { background-color: #eaf4ff !important; }
+[class~="to-indigo-600"] { --tw-gradient-to: #0b4f9e !important; }
+[class~="hover:to-indigo-500"]:hover { --tw-gradient-to: #1668e3 !important; }
+
+/* 琥珀渐变的按钮 → 蓝白主按钮 */
+[class~="from-amber-500"][class~="to-orange-500"] {
+  background-image: linear-gradient(100deg, #1668e3, #0b4f9e) !important;
+  box-shadow: 0 10px 24px rgba(22, 104, 227, .2) !important;
+}
+[class~="hover:from-amber-400"][class~="hover:to-orange-400"]:hover {
+  background-image: linear-gradient(100deg, #2e8bff, #1668e3) !important;
+}
+[class~="shadow-amber-500/20"],
+[class~="shadow-amber-500/25"] { box-shadow: 0 10px 26px rgba(22, 104, 227, .2) !important; }
+
+/* ---------- 蓝色按钮统一 ---------- */
+[class~="bg-sky-600"] { background-color: var(--bw-blue) !important; }
+[class~="hover:bg-sky-500"]:hover { background-color: #0e57c2 !important; }
+[class~="bg-sky-500"] { background-color: var(--bw-blue) !important; }
+[class~="bg-sky-500/15"],
+[class~="bg-sky-500/20"] { background-color: #e6f4ff !important; }
+[class~="bg-sky-500/5"] { background-color: #f4fbff !important; }
+[class~="hover:bg-sky-500/20"]:hover { background-color: #d9efff !important; }
+[class~="border-sky-500"],
+[class~="border-sky-500/30"],
+[class~="border-sky-500/50"] { border-color: #9dcef3 !important; }
+[class~="hover:border-sky-500/40"]:hover { border-color: #6eb8e8 !important; }
+
+/* ---------- 表单控件 ---------- */
+select,
+input[type="text"],
+input[type="number"],
+input[type="time"],
+input[type="search"],
+textarea {
+  background-color: #ffffff !important;
+  border-color: var(--bw-line) !important;
+  color: var(--bw-ink) !important;
+  box-shadow: inset 0 1px 2px rgba(20, 70, 110, .025);
+}
+
+select:focus,
+input:focus,
+textarea:focus {
+  border-color: var(--bw-sky) !important;
+  box-shadow: 0 0 0 3px rgba(46, 139, 255, .12) !important;
+  outline: none !important;
+}
+
+select option {
+  background: #ffffff;
+  color: var(--bw-ink);
+}
+
+::placeholder { color: #9cb2c4 !important; }
+
+input[type="range"] { accent-color: var(--bw-blue); }
+
+/* ---------- 表格 ---------- */
+table thead tr {
+  border-color: #e0effb !important;
+  color: var(--bw-muted) !important;
+}
+
+table tbody tr {
+  border-color: #edf6fd !important;
+}
+
+table tbody tr:hover {
+  background: #f5fbff !important;
+}
+
+table td, table th {
+  border-color: #edf6fd !important;
+}
+
+/* ---------- 阴影/描边 ---------- */
+[class~="shadow-sky-500/25"],
+[class~="shadow-sky-500/50"] {
+  box-shadow: 0 10px 26px rgba(22, 104, 227, .2) !important;
+}
+
+[class~="shadow-lg"] {
+  box-shadow: 0 12px 32px rgba(18, 68, 116, .09) !important;
+}
+
+/* ---------- 滚动条 ---------- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #eef8ff; }
+::-webkit-scrollbar-thumb {
+  background: #b7d9f2;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover { background: #8fc5ea; }
+
+/* ---------- 细节 ---------- */
+/* 顶部余额胶囊 */
+header .bg-amber-500\/10 {
+  background: linear-gradient(120deg, #f4fbff, #e7f5ff) !important;
+  border-color: #cde8fb !important;
+}
+
+/* 签到按钮 */
+#dailyCheckinBtn {
+  background: #e9fbff !important;
+  border-color: #bceaf2 !important;
+  color: #0b86a8 !important;
+}
+
+#dailyCheckinBtn:hover {
+  background: #d8f7ff !important;
+}
+
+/* 时间币数字 */
+#headerCoinBalance {
+  color: var(--bw-blue) !important;
+}
+
+/* 聊天中的用户气泡保持蓝色 */
+[class~="bg-sky-600"][class~="text-white"] {
+  background-color: var(--bw-blue) !important;
+}
+
+/* 记录/榜单里的浅色底 */
+[class~="bg-slate-800/50"] { background-color: #f3faff !important; }
+
+/* 让卡片在蓝白底上有层次 */
+.glass.rounded-2xl {
+  border-radius: 18px !important;
+}
+
+/* 移动端顶部 */
+@media (max-width: 640px) {
+  header h1 { font-size: 15px !important; }
+  header .glass { border-radius: 0 !important; }
+  .nav-btn { background: #fff !important; }
+}
+
+
+/* ---------- suite links in the app header ---------- */
+.suite-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--bw-line);
+  background: #ffffff;
+  color: #476a86;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: .2s;
+}
+.suite-link:hover {
+  color: var(--bw-blue);
+  border-color: #a9d2f2;
+  background: #eef8ff;
+}
+.suite-link-blue {
+  border-color: #c8e7fb;
+  background: #eaf5ff;
+  color: var(--bw-blue);
+}
+
+/* ---------- product header brand (same mark as the official site) ---------- */
+.app-brand-mark {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--bw-blue);
+  background: transparent;
+  transition: background .2s, color .2s, transform .2s;
+}
+.app-brand-mark svg {
+  width: 31px;
+  height: 31px;
+  display: block;
+}
+.app-brand-mark:hover {
+  color: #0b4f9e;
+  background: #eef8ff;
+  transform: translateY(-1px);
+}

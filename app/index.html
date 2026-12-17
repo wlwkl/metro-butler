@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>地铁管家 · 沈阳地铁智慧出行与时间银行中枢</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script src="../vendor/tailwind.js"></script>
+  <script src="../vendor/marked.min.js"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.14), transparent 35%),
+                  radial-gradient(circle at 88% 85%, rgba(99, 102, 241, 0.14), transparent 35%),
+                  #060913;
+      font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.22));
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #38bdf8;
+      font-weight: 700;
+    }
+    @keyframes train-move {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(6px); }
+    }
+    .train-anim { animation: train-move 1.6s ease-in-out infinite; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 4px; }
+  </style>
+  <link rel="stylesheet" href="blue-white.css">
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+  <!-- ================= 顶部全局导航与状态栏 ================= -->
+  <header class="glass sticky top-0 z-40 border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 品牌标识 -->
+      <div class="flex items-center gap-3">
+        <a href="../index.html" class="app-brand-mark" aria-label="返回官网">
+          <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="38" height="38" rx="12" stroke="currentColor" stroke-width="2"/>
+            <path d="M9 27.5 15.5 12l4.7 10.4L25 12l6 15.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="20" cy="31.5" r="2" fill="currentColor"/>
+          </svg>
+        </a>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base tracking-wide">地铁管家 · 沈阳地铁智慧出行</h1>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30 font-medium">分页旗舰版</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">实时到站表 · 到站预测竞猜 · 聊天安利榜 · DeepSeek AI · 时间币商店</p>
+        </div>
+      </div>
+
+      <!-- 右侧：时间币胶囊 + 每日签到 + 实时时钟 -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <div onclick="switchPage('shop')" class="cursor-pointer flex items-center gap-2.5 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 px-3.5 py-1.5 rounded-xl transition">
+          <span class="text-lg">🪙</span>
+          <div>
+            <div class="text-[10px] text-amber-300/80 leading-none">时间币余额</div>
+            <div id="headerCoinBalance" class="text-base font-extrabold text-amber-400 font-mono leading-tight">260</div>
+          </div>
+          <span id="headerLevelBadge" class="text-[11px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md font-semibold">Lv.3 盛京通勤王</span>
+        </div>
+
+        <button id="dailyCheckinBtn" onclick="dailyCheckIn()" class="text-xs px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-semibold transition">
+          📅 签到 +15币
+        </button>
+
+        <div id="liveClock" class="text-xs font-mono text-slate-300 bg-slate-900/90 px-3 py-2 rounded-xl border border-slate-800 hidden md:block">
+          --:--:--
+        </div>
+      </div>
+    </div>
+
+    <!-- 分页导航菜单栏 (5大核心页面) -->
+    <nav class="max-w-7xl mx-auto px-4 md:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto">
+      <button onclick="switchPage('timetable')" id="nav-timetable" class="nav-btn active text-xs px-4 py-2 rounded-xl border border-slate-800 text-slate-300 hover:text-white transition shrink-0 flex items-center gap-1.5">
+        <span>🚇</span> 实时到站表
+      </button>
+      <button onclick="switchPage('predict')" id="nav-predict" class="nav-btn text-xs px-4 py-2 rounded-xl border border-slate-800 text-slate-300 hover:text-white transition shrink-0 flex items-center gap-1.5">
+        <span>🎯</span> 到站预测竞猜
+        <span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300">+50币</span>
+      </button>
+      <button onclick="switchPage('community')" id="nav-community" class="nav-btn text-xs px-4 py-2 rounded-xl border border-slate-800 text-slate-300 hover:text-white transition shrink-0 flex items-center gap-1.5">
+        <span>💬</span> 实时聊天与安利榜
+        <span class="text-[10px] px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-300">HOT</span>
+      </button>
+      <button onclick="switchPage('ai')" id="nav-ai" class="nav-btn text-xs px-4 py-2 rounded-xl border border-slate-800 text-slate-300 hover:text-white transition shrink-0 flex items-center gap-1.5">
+        <span>🤖</span> AI 出行与问答
+      </button>
+      <button onclick="switchPage('shop')" id="nav-shop" class="nav-btn text-xs px-4 py-2 rounded-xl border border-slate-800 text-slate-300 hover:text-white transition shrink-0 flex items-center gap-1.5">
+        <span>🪙</span> 时间币商店
+      </button>
+      <a href="../index.html" class="suite-link">官网</a>
+    </nav>
+  </header>
+
+  <!-- 全局通知飘字 -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ================= 主内容区 (SPA 分页容器) ================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6">
+
+    <!-- ==================== 页面 1：🚇 实时到站表 ==================== -->
+    <div id="page-timetable" class="page-section space-y-6">
+      <!-- 线路与站点选择器 -->
+      <div class="glass rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">选择沈阳地铁线路</label>
+            <select id="lineSelect" onchange="onLineChange()" class="bg-slate-900 text-sm font-semibold text-slate-100 px-3.5 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-sky-500">
+              <option value="1号线">🚇 1号线 (十三号街 ⇄ 黎明广场)</option>
+              <option value="2号线">🚇 2号线 (蒲田路 ⇄ 桃仙机场)</option>
+              <option value="4号线">🚇 4号线 (正新路 ⇄ 创新路)</option>
+              <option value="9号线">🚇 9号线 (怒江公园 ⇄ 建筑大学)</option>
+              <option value="10号线">🚇 10号线 (丁香湖 ⇄ 张沙布)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">当前查询站点</label>
+            <select id="stationSelect" onchange="onStationChange()" class="bg-slate-900 text-sm font-semibold text-sky-400 px-3.5 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-sky-500"></select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <div class="text-xs text-slate-400">当前线路全天准点率</div>
+            <div id="punctualityBadge" class="text-lg font-mono font-extrabold text-emerald-400">99.7%</div>
+          </div>
+          <button onclick="switchPage('predict')" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-lg shadow-amber-500/20 transition">
+            🎯 竞猜首班车到站赢 +50币 ➔
+          </button>
+        </div>
+      </div>
+
+      <!-- 实时轨道动态位置雷达图 -->
+      <div class="glass rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-sm flex items-center gap-2">
+            <span>📡</span> <span id="radarTitle">1号线 · 青年大街站 实时列车轨道雷达</span>
+          </h2>
+          <span class="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-lg">
+            🟢 信号正常 · 错峰出行奖励时段 (+30 🪙)
+          </span>
+        </div>
+
+        <div id="trackNodesContainer" class="relative py-6 px-4 glass-card rounded-xl overflow-x-auto"></div>
+      </div>
+
+      <!-- 实时到站时刻表 (未来4班次列表) + 6节车厢拥挤度热力图 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左侧7列：实时到站时刻表 -->
+        <div class="lg:col-span-7 glass rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm">📋 实时列车到站时刻表（秒级刷新）</h3>
+            <span class="text-[11px] text-slate-400">数据来源：TimeX 轨交感知网 + 众包校准</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400">
+                  <th class="py-2.5 px-2">班次/车次</th>
+                  <th class="py-2.5 px-2">开往方向</th>
+                  <th class="py-2.5 px-2">距本站</th>
+                  <th class="py-2.5 px-2">预计到站倒计时</th>
+                  <th class="py-2.5 px-2">状态/时间币加成</th>
+                </tr>
+              </thead>
+              <tbody id="timetableBody" class="divide-y divide-slate-800/60"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 右侧5列：首班车6节车厢拥挤度与强弱冷气 -->
+        <div class="lg:col-span-5 glass rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm">🚃 首班列车 6 节车厢拥挤度</h3>
+            <span class="text-[11px] text-sky-400">1/6车厢为弱冷车厢</span>
+          </div>
+          <div id="carriageHeatmap" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          <div id="transferTipBox" class="glass-card p-3.5 rounded-xl text-xs text-slate-300 space-y-1 border-l-4 border-sky-500">
+            <div class="font-bold text-sky-400">💡 站台最佳候车与换乘建议</div>
+            <p id="stationAdviceText">青年大街站换乘 2 号线建议在 1 号或 6 号车厢门候车，下车即达双向步梯与扶梯口，平均节省步行时间 2 分 10 秒。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 页面 2：🎯 到站预测竞猜 ==================== -->
+    <div id="page-predict" class="page-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左侧7列：用户自主预测竞猜主控台 -->
+        <div class="lg:col-span-7 glass rounded-2xl p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-bold text-base flex items-center gap-2">
+                <span>🎯</span> 沈阳地铁「到站时间全民竞猜」
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">根据现场客流与列车状态预测首班车实际停稳秒数，越准奖励时间币越多！</p>
+            </div>
+            <span class="text-xs px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">
+              最高暴击 +100 🪙
+            </span>
+          </div>
+
+          <!-- 当前锁定竞猜目标卡片 -->
+          <div class="glass-card rounded-2xl p-4 grid grid-cols-3 gap-3 text-center">
+            <div>
+              <div class="text-[11px] text-slate-400">当前竞猜站点</div>
+              <div id="predictStationName" class="text-sm font-bold text-sky-400 mt-1">1号线 · 青年大街站</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">目标列车班次</div>
+              <div id="predictTrainId" class="text-sm font-bold text-slate-100 mt-1">SY-101次</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">系统基准预估</div>
+              <div id="predictSystemEta" class="text-lg font-mono font-extrabold text-amber-400 mt-0.5">75 秒</div>
+            </div>
+          </div>
+
+          <!-- 用户预测秒数滑动与微调器 -->
+          <div class="space-y-3 glass-card p-4 rounded-2xl">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">1. 设定你预测的到站秒数（可滑动或直接输入）：</span>
+              <span class="text-xs text-sky-400">因站台上下客波动，实际可能快慢 ±10 秒</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <input id="guessRangeSlider" type="range" min="15" max="180" value="75" oninput="syncGuessInput(this.value)" class="flex-1 accent-sky-500 cursor-pointer" />
+              <div class="flex items-center gap-1.5">
+                <button onclick="adjustGuess(-1)" class="w-7 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">-</button>
+                <input id="guessNumberInput" type="number" value="75" oninput="syncGuessSlider(this.value)" class="w-20 bg-slate-900 border border-slate-700 rounded-xl py-1.5 text-center font-mono text-base font-bold text-amber-400" />
+                <button onclick="adjustGuess(1)" class="w-7 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">+</button>
+                <span class="text-xs text-slate-400">秒</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 押注模式选择 -->
+          <div class="space-y-2">
+            <span class="text-xs font-semibold text-slate-300">2. 选择竞猜模式：</span>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="cursor-pointer glass-card p-3 rounded-xl border border-sky-500/50 flex items-center gap-2.5">
+                <input type="radio" name="betMode" value="free" checked class="accent-sky-500" />
+                <div>
+                  <div class="text-xs font-bold text-slate-100">🟢 免费众包预测 (0 币参与)</div>
+                  <div class="text-[11px] text-slate-400">神准(误差≤2秒)奖 +50币，优秀奖 +20币，参与奖 +5币</div>
+                </div>
+              </label>
+              <label class="cursor-pointer glass-card p-3 rounded-xl border border-slate-700 flex items-center gap-2.5">
+                <input type="radio" name="betMode" value="pro" class="accent-amber-500" />
+                <div>
+                  <div class="text-xs font-bold text-amber-400">🔥 高倍悬赏预测 (押注 10 币)</div>
+                  <div class="text-[11px] text-slate-400">神准(误差≤2秒)翻倍暴击奖 +100币！优秀奖 +40币</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- 提交与立即模拟开奖按钮 -->
+          <div class="flex flex-wrap gap-3">
+            <button onclick="lockUserPrediction()" class="flex-1 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-xs font-bold py-3 px-4 rounded-xl shadow-lg shadow-sky-500/20 transition">
+              🎯 锁定我的预测并立即开奖验证
+            </button>
+            <button onclick="syncWithSystemEta()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-4 py-3 rounded-xl border border-slate-700 transition">
+              🔄 同步当前系统秒数
+            </button>
+          </div>
+
+          <!-- 开奖结果结算框 -->
+          <div id="predictResultBanner" class="hidden rounded-2xl p-4 border text-xs leading-relaxed"></div>
+        </div>
+
+        <!-- 右侧5列：预测战绩统计 + 沈阳地铁知识闯关小游戏 -->
+        <div class="lg:col-span-5 space-y-6">
+          <!-- 预测战绩与历史 -->
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm">📊 我的预测准确率战绩</h3>
+              <span id="predictTitleBadge" class="text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">见习观测员</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="glass-card p-2.5 rounded-xl">
+                <div class="text-[10px] text-slate-400">累计预测</div>
+                <div id="statTotalGuesses" class="text-base font-mono font-bold text-slate-100">0 次</div>
+              </div>
+              <div class="glass-card p-2.5 rounded-xl">
+                <div class="text-[10px] text-slate-400">平均误差</div>
+                <div id="statAvgError" class="text-base font-mono font-bold text-emerald-400">-- 秒</div>
+              </div>
+              <div class="glass-card p-2.5 rounded-xl">
+                <div class="text-[10px] text-slate-400">竞猜赢币</div>
+                <div id="statEarnedCoins" class="text-base font-mono font-bold text-amber-400">+0 🪙</div>
+              </div>
+            </div>
+            <div id="guessHistoryList" class="space-y-1.5 max-h-32 overflow-y-auto text-xs"></div>
+          </div>
+
+          <!-- 互动小游戏：沈阳地铁知识问答大闯关 -->
+          <div class="glass rounded-2xl p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm flex items-center gap-1.5">
+                <span>🧠</span> 沈阳地铁知识闯关（答对 +15🪙）
+              </h3>
+              <span id="quizStreakBadge" class="text-xs text-emerald-400 font-semibold">已答对 0 题</span>
+            </div>
+            <div class="glass-card p-4 rounded-xl space-y-3">
+              <div id="quizQuestionText" class="text-xs font-bold text-slate-100 leading-relaxed">题目加载中...</div>
+              <div id="quizOptionsBox" class="grid grid-cols-1 gap-2"></div>
+              <div id="quizFeedbackText" class="text-[11px] text-slate-400 hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 页面 3：💬 实时聊天与安利榜 ==================== -->
+    <div id="page-community" class="page-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- 左侧7列：🏆 沈阳地铁同乘安利排行榜 (可发布、可分类、可投票冲榜) -->
+        <div class="lg:col-span-7 glass rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base flex items-center gap-2">
+                <span>🏆</span> 沈阳地铁实时「神仙安利榜」
+              </h2>
+              <p class="text-xs text-slate-400">由全城同乘网友共同投票选出的换乘捷径、站口美食与空座秘籍</p>
+            </div>
+            <!-- 分类筛选 -->
+            <div class="flex gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
+              <button onclick="filterAnli('all')" id="anliFilter-all" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-medium">全部榜</button>
+              <button onclick="filterAnli('换乘秘籍')" id="anliFilter-换乘秘籍" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">⚡换乘秘籍</button>
+              <button onclick="filterAnli('站口美食')" id="anliFilter-站口美食" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">🍜站口美食</button>
+              <button onclick="filterAnli('空座情报')" id="anliFilter-空座情报" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">🚃空座情报</button>
+            </div>
+          </div>
+
+          <!-- 发布新安利冲榜表单 -->
+          <div class="glass-card p-3.5 rounded-xl space-y-2.5">
+            <div class="text-xs font-semibold text-sky-400">✨ 我要上榜安利（发布立得 +20 时间币）</div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <select id="newAnliCat" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs">
+                <option value="换乘秘籍">⚡ 换乘秘籍</option>
+                <option value="站口美食">🍜 站口美食</option>
+                <option value="空座情报">🚃 空座情报</option>
+              </select>
+              <input id="newAnliStation" placeholder="关联站点 (如: 中街站)" value="青年大街站" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+              <input id="newAnliContent" placeholder="写下你的宝藏安利内容..." class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] text-slate-400">提示：获得同乘网友点赞数越高，越能冲上 TOP 1 榜首！</span>
+              <button onclick="publishNewAnli()" class="bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-xs font-bold px-4 py-1.5 rounded-xl transition">
+                🚀 发布冲榜 (+20🪙)
+              </button>
+            </div>
+          </div>
+
+          <!-- 安利排行榜列表 -->
+          <div id="anliLeaderboardList" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- 右侧5列：💬 实时同乘聊天室 + 🎬 沿线短视频推荐 -->
+        <div class="lg:col-span-5 space-y-6">
+          <!-- 实时同乘群聊室 -->
+          <div class="glass rounded-2xl p-5 flex flex-col h-[340px]">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <h3 class="font-bold text-sm">沈阳地铁实时同乘聊天室</h3>
+              </div>
+              <select id="chatRoomSelect" onchange="switchChatChannel()" class="bg-slate-900 text-xs text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">
+                <option value="全网大厅">🌐 全网同乘大厅 (1,284人在线)</option>
+                <option value="1号线群">🚇 1号线实时互助群</option>
+                <option value="2号线群">🚇 2号线实时互助群</option>
+              </select>
+            </div>
+
+            <!-- 聊天消息流 -->
+            <div id="liveChatRoomBox" class="flex-1 overflow-y-auto py-3 space-y-2.5 pr-1 text-xs"></div>
+
+            <!-- 快捷路况与聊天输入 -->
+            <div class="pt-2 border-t border-slate-800 space-y-2">
+              <div class="flex gap-1.5 overflow-x-auto pb-1">
+                <button onclick="sendQuickCommuterMsg('🟢 当前站台人少，丝滑进站！')" class="text-[10px] px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 shrink-0">🟢 站台丝滑</button>
+                <button onclick="sendQuickCommuterMsg('❄️ 车厢冷气较足，怕冷去1/6车厢')" class="text-[10px] px-2 py-1 rounded bg-sky-500/15 text-sky-300 shrink-0">❄️ 冷气提醒</button>
+                <button onclick="sendQuickCommuterMsg('🏃 青年大街换乘通道目前很顺畅')" class="text-[10px] px-2 py-1 rounded bg-indigo-500/15 text-indigo-300 shrink-0">🏃 换乘顺畅</button>
+              </div>
+              <div class="flex gap-2">
+                <input id="liveChatInput" placeholder="和同乘沈阳老铁实时聊两句 (+5🪙)..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-sky-500" />
+                <button onclick="sendCommuterChat()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-4 py-1.5 rounded-xl transition">发送</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 🎬 沿线短视频推荐流 -->
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm flex items-center gap-1.5">
+                <span>🎬</span> 沈阳地铁沿线短视频推荐
+              </h3>
+              <span class="text-[11px] text-amber-400">观看/点赞 +5 🪙</span>
+            </div>
+            <div id="shortVideoList" class="space-y-2.5 max-h-48 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==================== 页面 4：🤖 AI 出行与问答 ==================== -->
+    <div id="page-ai" class="page-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- 左侧5列：智能出行方案定制器 -->
+        <div class="lg:col-span-5 glass rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-base flex items-center gap-2">
+              <span>🧭</span> 沈阳地铁 AI 出行方案规划器
+            </h2>
+            <span class="text-xs text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-lg">+10 🪙/次</span>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs text-slate-400 block mb-1">出发站点</label>
+              <input id="aiFromStation" value="沈阳站" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-400 block mb-1">目的站点</label>
+              <input id="aiToStation" value="中街站" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-sky-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">计划出发时间</label>
+                <input id="aiPlanTime" type="time" value="08:30" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">策略偏好</label>
+                <select id="aiPlanPref" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs">
+                  <option value="错峰赚最多时间币">🪙 错峰高额时间币</option>
+                  <option value="极限准点最快到达">⚡ 极限准点最快达</option>
+                  <option value="舒适车厢少步行">🛋️ 舒适车厢少步行</option>
+                </select>
+              </div>
+            </div>
+
+            <button onclick="generateAiTripPlan()" class="w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-xs font-bold py-3 rounded-xl shadow-lg shadow-sky-500/20 transition">
+              ✨ 一键生成 DeepSeek 定制出行方案 (+10 币)
+            </button>
+          </div>
+
+          <!-- 快捷高频问题 -->
+          <div class="pt-3 border-t border-slate-800 space-y-2">
+            <div class="text-xs font-semibold text-slate-400">💡 一键向右侧 AI 提问：</div>
+            <button onclick="askPresetQuestion('从沈阳北站去桃仙机场怎么坐地铁最快？需要多久？')" class="w-full text-left text-xs p-2.5 rounded-xl glass-card hover:border-sky-500/40 transition text-slate-300">
+              ✈️ 从沈阳北站去桃仙机场怎么坐地铁最快？
+            </button>
+            <button onclick="askPresetQuestion('青年大街站早高峰怎么换乘能避开拥挤人群并赚取最多时间币？')" class="w-full text-left text-xs p-2.5 rounded-xl glass-card hover:border-sky-500/40 transition text-slate-300">
+              🏃 青年大街站早高峰如何丝滑换乘并赚时间币？
+            </button>
+            <button onclick="askPresetQuestion('请推荐一条周末坐沈阳地铁1号线和2号线的逛吃打卡路线！')" class="w-full text-left text-xs p-2.5 rounded-xl glass-card hover:border-sky-500/40 transition text-slate-300">
+              🍢 沈阳地铁 1/2 号线周末逛吃打卡路线推荐
+            </button>
+          </div>
+        </div>
+
+        <!-- 右侧7列：DeepSeek AI 多轮流式问答舱 -->
+        <div class="lg:col-span-7 glass rounded-2xl flex flex-col h-[560px] overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+              <h3 class="font-bold text-sm">DeepSeek 沈阳轨交 AI 问答中枢</h3>
+            </div>
+            <button onclick="clearAiChat()" class="text-xs text-slate-400 hover:text-rose-400 transition">清空对话</button>
+          </div>
+
+          <div id="aiChatStreamBox" class="flex-1 overflow-y-auto p-5 space-y-4 text-xs leading-relaxed"></div>
+
+          <div class="p-3.5 border-t border-slate-800 bg-slate-900/60 flex gap-2">
+            <input id="aiUserQuestionInput" placeholder="输入任何关于沈阳地铁、换乘路线、周边美食或时间币的问题..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-sky-500" />
+            <button id="aiSendBtn" onclick="sendAiQuestion()" class="bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shrink-0">
+              发送提问
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==================== 页面 5：🪙 时间币商店 ==================== -->
+    <div id="page-shop" class="page-section hidden space-y-6">
+      <!-- 顶部资产概览横幅 -->
+      <div class="glass rounded-2xl p-6 grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+        <div class="md:col-span-2 flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-3xl shadow-lg shadow-amber-500/25">
+            🪙
+          </div>
+          <div>
+            <div class="text-xs text-amber-300/90">TimeX 时间银行 · 可用时间币资产</div>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="shopPageCoinBalance" class="text-3xl font-mono font-black text-amber-400">260</span>
+              <span class="text-xs text-slate-400">TXC</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">每次错峰出行、精准预测到站与分享安利，都在将时间转化为真实价值</div>
+          </div>
+        </div>
+        <div class="glass-card p-3.5 rounded-xl text-center">
+          <div class="text-xs text-slate-400">累计低碳减排贡献</div>
+          <div class="text-lg font-mono font-bold text-emerald-400 mt-1">1,420 g</div>
+        </div>
+        <div class="glass-card p-3.5 rounded-xl text-center">
+          <div class="text-xs text-slate-400">我的已兑换卡券</div>
+          <div id="myVoucherCount" class="text-lg font-mono font-bold text-sky-400 mt-1">1 张</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左侧7列：时间币兑换商城 -->
+        <div class="lg:col-span-7 glass rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-base">🛍️ 沈阳地铁时间币福利商城</h2>
+            <span class="text-xs text-slate-400">兑换后立即存入右侧「我的卡包」</span>
+          </div>
+          <div id="shopItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <!-- 右侧5列：赚币任务中心 + 我的卡包 + 收支流水明细 -->
+        <div class="lg:col-span-5 space-y-6">
+          <!-- 快速赚币任务 -->
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-sm">⚡ 每日时间币赚取任务</h3>
+            <div class="space-y-2 text-xs">
+              <div class="glass-card p-3 rounded-xl flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-slate-200">📉 早晚错峰绿色进站</div>
+                  <div class="text-[11px] text-slate-400">避开 7:45-8:30 最高峰段进站乘车</div>
+                </div>
+                <button onclick="claimTaskCoin(30, '错峰绿色进站打卡', this)" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-bold">领取 +30🪙</button>
+              </div>
+              <div class="glass-card p-3 rounded-xl flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-slate-200">🚶 青年大街站低碳步梯换乘</div>
+                  <div class="text-[11px] text-slate-400">采纳推荐车厢快速通过换乘通道</div>
+                </div>
+                <button onclick="claimTaskCoin(20, '低碳步梯高效换乘', this)" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-bold">领取 +20🪙</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 我的卡包与收支账单切换 -->
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex gap-2 text-xs">
+                <button id="subTabLedgerBtn" onclick="switchShopSubTab('ledger')" class="px-3 py-1 rounded-lg bg-sky-600 text-white font-bold">📜 收支明细</button>
+                <button id="subTabBagBtn" onclick="switchShopSubTab('bag')" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white">🎫 我的卡包</button>
+              </div>
+            </div>
+            <div id="coinLedgerBox" class="space-y-1.5 max-h-52 overflow-y-auto text-xs pr-1"></div>
+            <div id="myVoucherBagBox" class="hidden space-y-2 max-h-52 overflow-y-auto text-xs pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ================== 全局状态与数据初始化 ==================
+    let coinBalance = Number(localStorage.getItem('timex_sy_coins') || 260);
+    let coinLogs = JSON.parse(localStorage.getItem('timex_sy_logs') || JSON.stringify([
+      { title: '新用户注册时间银行礼金', amount: '+200', time: '08:00:00' },
+      { title: '沈阳地铁1号线错峰乘车奖励', amount: '+30', time: '08:15:20' },
+      { title: '发布青年大街站换乘安利', amount: '+30', time: '08:25:10' }
+    ]));
+    let myVouchers = JSON.parse(localStorage.getItem('timex_sy_vouchers') || JSON.stringify([
+      { name: '沈阳地铁单程5折券', code: 'TX-SY8821', time: '昨日兑换' }
+    ]));
+
+    // 沈阳地铁真实线路与核心站点库
+    const shenyangMetroLines = {
+      '1号线': {
+        dirA: '黎明广场方向', dirB: '十三号街方向',
+        stations: ['十三号街站', '铁西广场站', '沈阳站', '太原街站', '青年大街站', '中街站', '东中街站', '黎明广场站']
+      },
+      '2号线': {
+        dirA: '桃仙机场方向', dirB: '蒲田路方向',
+        stations: ['蒲田路站', '辽宁大学站', '中医药大学站', '沈阳北站', '金融中心站', '青年大街站', '奥体中心站', '全运路站', '桃仙机场站']
+      },
+      '4号线': {
+        dirA: '创新路方向', dirB: '正新路方向',
+        stations: ['正新路站', '北大营站', '沈阳北站', '太原街站', '沈阳站', '长白岛站', '沈阳南站', '创新路站']
+      },
+      '9号线': {
+        dirA: '建筑大学方向', dirB: '怒江公园方向',
+        stations: ['怒江公园站', '皇姑屯站', '铁西广场站', '浑河站', '奥体中心站', '长青南街站', '建筑大学站']
+      },
+      '10号线': {
+        dirA: '张沙布方向', dirB: '丁香湖方向',
+        stations: ['丁香湖站', '中医药大学站', '北塔站', '东北大马路站', '滂江街站', '长青南街站', '张沙布站']
+      }
+    };
+
+    // 当前实时预测列车队列
+    let activeTrains = [
+      { id: 'SY-101次', eta: 75, dist: '0.9 km', status: '即将进站', bonus: '+25 🪙', carriages: [24, 38, 76, 82, 48, 22] },
+      { id: 'SY-102次', eta: 245, dist: '3.2 km', status: '正点运行', bonus: '+35 🪙 错峰推荐', carriages: [16, 28, 52, 49, 31, 18] },
+      { id: 'SY-103次', eta: 460, dist: '6.1 km', status: '正点运行', bonus: '+30 🪙', carriages: [14, 22, 39, 42, 26, 15] },
+      { id: 'SY-104次', eta: 690, dist: '9.4 km', status: '后续班次', bonus: '+25 🪙', carriages: [12, 19, 30, 33, 21, 14] }
+    ];
+
+    // ================== 分页导航切换逻辑 ==================
+    window.switchPage = function(pageKey) {
+      document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById('page-' + pageKey).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById('nav-' + pageKey);
+      if (activeBtn) activeBtn.classList.add('active');
+    };
+
+    // ================== 通知与时间币管理 ==================
+    function showToast(msg, isError = false) {
+      const container = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      div.className = `glass px-4 py-2.5 rounded-xl text-xs font-semibold shadow-2xl border ${isError ? 'text-rose-300 border-rose-500/40' : 'text-amber-300 border-amber-500/40'}`;
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => div.remove(), 3200);
+    }
+
+    function refreshCoinDisplays() {
+      document.getElementById('headerCoinBalance').textContent = coinBalance;
+      document.getElementById('shopPageCoinBalance').textContent = coinBalance;
+      document.getElementById('myVoucherCount').textContent = myVouchers.length + ' 张';
+
+      let levelTitle = 'Lv.1 盛京新客';
+      if (coinBalance >= 500) levelTitle = 'Lv.5 盛京时间领主';
+      else if (coinBalance >= 350) levelTitle = 'Lv.4 轨交预言家';
+      else if (coinBalance >= 200) levelTitle = 'Lv.3 盛京通勤王';
+      else if (coinBalance >= 100) levelTitle = 'Lv.2 错峰达人';
+      document.getElementById('headerLevelBadge').textContent = levelTitle;
+
+      localStorage.setItem('timex_sy_coins', coinBalance);
+      localStorage.setItem('timex_sy_logs', JSON.stringify(coinLogs));
+      localStorage.setItem('timex_sy_vouchers', JSON.stringify(myVouchers));
+
+      // 渲染流水
+      document.getElementById('coinLedgerBox').innerHTML = coinLogs.map(item => `
+        <div class="glass-card px-3 py-2 rounded-lg flex items-center justify-between">
+          <div>
+            <span class="text-slate-200 font-medium">${item.title}</span>
+            <span class="text-[10px] text-slate-500 ml-2">${item.time}</span>
+          </div>
+          <span class="font-mono font-bold ${String(item.amount).startsWith('+') ? 'text-emerald-400' : 'text-rose-400'}">${item.amount} 🪙</span>
+        </div>
+      `).join('');
+
+      // 渲染卡包
+      document.getElementById('myVoucherBagBox').innerHTML = myVouchers.map(v => `
+        <div class="glass-card p-3 rounded-xl border border-sky-500/30 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-sky-400">${v.name}</div>
+            <div class="text-[10px] text-slate-400 font-mono">核销码：${v.code} · ${v.time}</div>
+          </div>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">可使用</span>
+        </div>
+      `).join('');
+    }
+
+    function addCoins(delta, reason) {
+      coinBalance += delta;
+      const timeStr = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      coinLogs.unshift({ title: reason, amount: (delta > 0 ? '+' : '') + delta, time: timeStr });
+      refreshCoinDisplays();
+      showToast(`${delta > 0 ? '🪙 时间币入账' : '🛍️ 兑换成功'}：${reason} (${delta > 0 ? '+' : ''}${delta} TXC)`);
+    }
+
+    window.dailyCheckIn = function() {
+      const btn = document.getElementById('dailyCheckinBtn');
+      addCoins(15, '每日沈阳地铁准点签到');
+      btn.disabled = true;
+      btn.textContent = '✓ 今日已签到';
+      btn.className = 'text-xs px-3 py-2 rounded-xl bg-slate-800 text-slate-500 font-semibold';
+    };
+
+    // ================== 页面 1：实时到站表与轨道雷达 ==================
+    const lineSelectEl = document.getElementById('lineSelect');
+    const stationSelectEl = document.getElementById('stationSelect');
+
+    window.onLineChange = function() {
+      const line = lineSelectEl.value;
+      const stations = shenyangMetroLines[line].stations;
+      stationSelectEl.innerHTML = stations.map(s => `<option value="${s}">📍 ${s}</option>`).join('');
+      if (stations.includes('青年大街站')) stationSelectEl.value = '青年大街站';
+      onStationChange();
+    };
+
+    window.onStationChange = function() {
+      const line = lineSelectEl.value;
+      const station = stationSelectEl.value;
+      document.getElementById('radarTitle').textContent = `${line} · ${station} 实时列车轨道雷达`;
+      document.getElementById('predictStationName').textContent = `${line} · ${station}`;
+      document.getElementById('aiFromStation').value = station;
+
+      // 重置微调班次时间模拟不同站点状态
+      const seed = Math.floor(Math.random() * 35) + 50;
+      activeTrains[0].eta = seed;
+      activeTrains[1].eta = seed + 175;
+      activeTrains[2].eta = seed + 380;
+      activeTrains[3].eta = seed + 590;
+      renderTimetablePage();
+    };
+
+    function formatSec(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return m > 0 ? `${m}分${String(s).padStart(2, '0')}秒` : `${s}秒`;
+    }
+
+    function getArrivalClockStr(offsetSec) {
+      const d = new Date(Date.now() + offsetSec * 1000);
+      return d.toLocaleTimeString('zh-CN', { hour12: false });
+    }
+
+    function renderTimetablePage() {
+      const line = lineSelectEl.value;
+      const station = stationSelectEl.value;
+      const lineObj = shenyangMetroLines[line];
+      const stations = lineObj.stations;
+      const currentIdx = stations.indexOf(station);
+
+      // 1. 渲染轨道站点节点与动态列车
+      document.getElementById('trackNodesContainer').innerHTML = `
+        <div class="flex items-center justify-between min-w-[640px] relative">
+          <div class="absolute left-4 right-4 top-3 h-1 bg-slate-700 z-0"></div>
+          ${stations.map((st, idx) => {
+            const isCurrent = idx === currentIdx;
+            const hasTrainApproaching = (idx === Math.max(0, currentIdx - 1)) || (idx === Math.max(0, currentIdx - 3));
+            return `
+              <div class="relative z-10 flex flex-col items-center">
+                ${hasTrainApproaching ? `<div class="train-anim -top-6 absolute text-xs bg-sky-500 text-slate-950 font-extrabold px-1.5 py-0.5 rounded shadow">🚇 进站中</div>` : ''}
+                <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border-2 ${isCurrent ? 'bg-sky-500 border-white text-slate-950 scale-125 shadow-lg shadow-sky-500/50' : 'bg-slate-900 border-slate-600 text-slate-400'}">
+                  ${idx + 1}
+                </div>
+                <span class="mt-2 text-[11px] ${isCurrent ? 'text-sky-400 font-bold' : 'text-slate-400'}">${st}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      // 2. 渲染时刻表表格
+      document.getElementById('timetableBody').innerHTML = activeTrains.map((t, i) => `
+        <tr class="${i === 0 ? 'bg-sky-500/5' : ''}">
+          <td class="py-3 px-2 font-bold ${i === 0 ? 'text-sky-400' : 'text-slate-200'}">
+            第 ${i + 1} 班 · ${t.id}
+          </td>
+          <td class="py-3 px-2 text-slate-300">${lineObj.dirA}</td>
+          <td class="py-3 px-2 font-mono text-slate-300">${t.dist}</td>
+          <td class="py-3 px-2">
+            <span class="font-mono font-extrabold text-sm ${i === 0 ? 'text-sky-400' : 'text-slate-100'}">${formatSec(t.eta)}</span>
+            <span class="text-[10px] text-slate-500 block">预计 ${getArrivalClockStr(t.eta)} 到站</span>
+          </td>
+          <td class="py-3 px-2">
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-medium">${t.bonus}</span>
+          </td>
+        </tr>
+      `).join('');
+
+      // 3. 渲染6节车厢拥挤度
+      document.getElementById('carriageHeatmap').innerHTML = activeTrains[0].carriages.map((load, idx) => {
+        let style = 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
+        let label = '舒适有座';
+        if (load >= 75) { style = 'bg-rose-500/15 border-rose-500/40 text-rose-300'; label = '较拥挤'; }
+        else if (load >= 45) { style = 'bg-amber-500/15 border-amber-500/40 text-amber-300'; label = '适中'; }
+        const acType = (idx === 0 || idx === 5) ? '❄️弱冷' : '❄️强冷';
+        return `
+          <div class="p-3 rounded-xl border ${style} flex flex-col justify-between">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold">${idx + 1}号车厢</span>
+              <span class="opacity-80">${acType}</span>
+            </div>
+            <div class="text-lg font-mono font-black my-1">${load}%</div>
+            <div class="text-[10px] opacity-90">${label}</div>
+          </div>
+        `;
+      }).join('');
+
+      // 同步更新预测页的系统基准秒数
+      document.getElementById('predictTrainId').textContent = activeTrains[0].id;
+      document.getElementById('predictSystemEta').textContent = activeTrains[0].eta + ' 秒';
+    }
+
+    // ================== 页面 2：到站预测竞猜与知识问答 ==================
+    let guessStats = { total: 0, totalError: 0, earned: 0 };
+
+    window.syncGuessInput = function(val) {
+      document.getElementById('guessNumberInput').value = val;
+    };
+    window.syncGuessSlider = function(val) {
+      document.getElementById('guessRangeSlider').value = val;
+    };
+    window.adjustGuess = function(delta) {
+      const inp = document.getElementById('guessNumberInput');
+      const next = Math.max(5, Math.min(300, Number(inp.value) + delta));
+      inp.value = next;
+      document.getElementById('guessRangeSlider').value = next;
+    };
+    window.syncWithSystemEta = function() {
+      const currentEta = activeTrains[0].eta;
+      document.getElementById('guessNumberInput').value = currentEta;
+      document.getElementById('guessRangeSlider').value = currentEta;
+      showToast('🔄 已同步为当前系统预估秒数：' + currentEta + '秒');
+    };
+
+    window.lockUserPrediction = function() {
+      const userSec = Number(document.getElementById('guessNumberInput').value);
+      const mode = document.querySelector('input[name="betMode"]:checked').value;
+
+      if (mode === 'pro') {
+        if (coinBalance < 10) {
+          showToast('⚠️ 时间币不足 10 币，请选择免费众包预测模式！', true);
+          return;
+        }
+        addCoins(-10, '参与高倍悬赏到站预测押注');
+      }
+
+      // 模拟列车实际停稳时间（在系统当前秒数附近产生 -4 ~ +4 秒的真实物理波动）
+      const jitter = Math.floor(Math.random() * 9) - 4;
+      const actualArrivalSec = Math.max(10, activeTrains[0].eta + jitter);
+      const errorSec = Math.abs(userSec - actualArrivalSec);
+
+      let reward = 0;
+      let gradeTitle = '';
+      let bannerStyle = '';
+
+      if (errorSec <= 2) {
+        reward = mode === 'pro' ? 100 : 50;
+        gradeTitle = '🎯 神准预言家！(误差仅 ' + errorSec + ' 秒)';
+        bannerStyle = 'bg-amber-500/15 border-amber-500/50 text-amber-200';
+      } else if (errorSec <= 6) {
+        reward = mode === 'pro' ? 40 : 20;
+        gradeTitle = '👍 精准命中！(误差 ' + errorSec + ' 秒)';
+        bannerStyle = 'bg-emerald-500/15 border-emerald-500/50 text-emerald-200';
+      } else {
+        reward = 5;
+        gradeTitle = '🍀 众包观测鼓励奖 (误差 ' + errorSec + ' 秒)';
+        bannerStyle = 'bg-sky-500/15 border-sky-500/40 text-sky-200';
+      }
+
+      addCoins(reward, `到站预测开奖 (${gradeTitle.slice(0, 6)})`);
+
+      // 更新战绩
+      guessStats.total++;
+      guessStats.totalError += errorSec;
+      guessStats.earned += reward;
+      document.getElementById('statTotalGuesses').textContent = guessStats.total + ' 次';
+      document.getElementById('statAvgError').textContent = (guessStats.totalError / guessStats.total).toFixed(1) + ' 秒';
+      document.getElementById('statEarnedCoins').textContent = '+' + guessStats.earned + ' 🪙';
+
+      const banner = document.getElementById('predictResultBanner');
+      banner.className = `rounded-2xl p-4 border text-xs leading-relaxed ${bannerStyle}`;
+      banner.innerHTML = `
+        <div class="font-bold text-sm mb-1">${gradeTitle}</div>
+        <div>你预测 <b>${userSec} 秒</b>，列车受站台客流影响实际于 <b>${actualArrivalSec} 秒</b> 停稳开门。本次赢得 <b>+${reward} 时间币</b>！你的预测数据已同步反哺校准沈阳地铁实时时刻表。</div>
+      `;
+      banner.classList.remove('hidden');
+
+      const histEl = document.getElementById('guessHistoryList');
+      const row = document.createElement('div');
+      row.className = 'glass-card px-3 py-1.5 rounded-lg flex justify-between items-center';
+      row.innerHTML = `<span>${stationSelectEl.value} · 猜${userSec}秒 / 实${actualArrivalSec}秒</span><span class="text-amber-400 font-bold">+${reward} 🪙</span>`;
+      histEl.prepend(row);
+    };
+
+    // 沈阳地铁知识题库
+    const syQuizBank = [
+      { q: '沈阳地铁 1 号线与 2 号线的核心十字换乘枢纽是哪座车站？', opts: ['青年大街站', '铁西广场站', '沈阳北站', '奥体中心站'], ans: 0, exp: '青年大街站是沈阳地铁1号线与2号线的核心换乘枢纽。' },
+      { q: '前往“沈阳故宫”和“张学良旧居”，搭乘地铁 1 号线在哪站下车最近？', opts: ['中街站 / 怀远门站', '太原街站', '沈阳站', '滂江街站'], ans: 0, exp: '1号线中街站或怀远门站步行即可抵达沈阳故宫与大帅府。' },
+      { q: '沈阳地铁 1 号线与 9 号线可以在哪个车站实现换乘？', opts: ['铁西广场站', '青年大街站', '沈阳北站', '中医药大学站'], ans: 0, exp: '铁西广场站是沈阳地铁 1 号线与 9 号线的重要换乘站。' },
+      { q: '搭乘沈阳地铁去桃仙国际机场，可以直接乘坐哪条线路直达？', opts: ['2号线南延线', '1号线东延线', '4号线', '10号线'], ans: 0, exp: '沈阳地铁2号线南延线直通桃仙机场站，空轨换乘极其方便。' }
+    ];
+    let quizIdx = 0, quizRightCount = 0;
+
+    function renderQuizCard() {
+      const item = syQuizBank[quizIdx % syQuizBank.length];
+      document.getElementById('quizQuestionText').textContent = `第 ${quizIdx + 1} 题：${item.q}`;
+      document.getElementById('quizOptionsBox').innerHTML = item.opts.map((opt, i) => `
+        <button onclick="submitQuizAnswer(${i})" class="text-left text-xs p-2.5 rounded-xl bg-slate-900/90 hover:bg-sky-500/20 border border-slate-700/80 text-slate-200 transition">
+          ${String.fromCharCode(65 + i)}. ${opt}
+        </button>
+      `).join('');
+    }
+
+    window.submitQuizAnswer = function(choice) {
+      const item = syQuizBank[quizIdx % syQuizBank.length];
+      const fb = document.getElementById('quizFeedbackText');
+      fb.classList.remove('hidden');
+      if (choice === item.ans) {
+        quizRightCount++;
+        addCoins(15, '沈阳地铁知识闯关答对');
+        fb.className = 'text-[11px] text-emerald-400 font-medium';
+        fb.textContent = '✅ 回答正确 (+15币)：' + item.exp;
+      } else {
+        fb.className = 'text-[11px] text-rose-400 font-medium';
+        fb.textContent = '❌ 答错啦，正确解析：' + item.exp;
+      }
+      document.getElementById('quizStreakBadge').textContent = `已答对 ${quizRightCount} 题`;
+      quizIdx++;
+      setTimeout(renderQuizCard, 1200);
+    };
+
+    // ================== 页面 3：实时聊天与神仙安利榜 ==================
+    let currentAnliFilter = 'all';
+    let anliList = [
+      { id: 1, cat: '换乘秘籍', station: '青年大街站', user: '盛京轨交控', content: '2号线换1号线往十三号街方向，千万别挤中间扶梯！走车头方向北侧步梯通道，亲测快2分钟且完全不堵！', votes: 328 },
+      { id: 2, cat: '站口美食', station: '中街站', user: '沈阳干饭王', content: '中街站B2口出来步行150米的老式麻辣烫和鸡架绝了，下班坐1号线顺路必吃，人均18元吃到撑！', votes: 276 },
+      { id: 3, cat: '空座情报', station: '铁西广场站', user: '早八不迟到', content: '早高峰8:10左右1号线往黎明广场方向，第6节车厢（弱冷车厢）下车人最多，上车抢座成功率高达80%！', votes: 215 },
+      { id: 4, cat: '站口美食', station: '沈阳站', user: '咖啡续命人', content: '沈阳站地下通道靠近A口新开的手冲美式只要9.9元，用TimeX时间币兑券还能免费升杯！', votes: 184 }
+    ];
+
+    window.filterAnli = function(cat) {
+      currentAnliFilter = cat;
+      ['all', '换乘秘籍', '站口美食', '空座情报'].forEach(c => {
+        const btn = document.getElementById('anliFilter-' + c);
+        if (btn) btn.className = (c === cat) ? 'px-2.5 py-1 rounded-lg bg-sky-600 text-white font-medium' : 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white';
+      });
+      renderAnliLeaderboard();
+    };
+
+    function renderAnliLeaderboard() {
+      const sorted = [...anliList].sort((a, b) => b.votes - a.votes);
+      const filtered = currentAnliFilter === 'all' ? sorted : sorted.filter(x => x.cat === currentAnliFilter);
+
+      document.getElementById('anliLeaderboardList').innerHTML = filtered.map((item, idx) => {
+        const rankBadge = idx === 0 ? '🥇 TOP 1' : (idx === 1 ? '🥈 TOP 2' : (idx === 2 ? '🥉 TOP 3' : `NO.${idx + 1}`));
+        const rankStyle = idx < 3 ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-slate-800 text-slate-400 border-slate-700';
+        return `
+          <div class="glass-card p-4 rounded-xl flex items-start justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded border ${rankStyle}">${rankBadge}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">${item.cat}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">📍 ${item.station}</span>
+                <span class="text-[11px] text-slate-400">@${item.user}</span>
+              </div>
+              <p class="text-xs text-slate-100 leading-relaxed">${item.content}</p>
+            </div>
+            <button onclick="upvoteAnli(${item.id})" class="shrink-0 flex flex-col items-center justify-center px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 transition">
+              <span class="text-xs font-bold">🔥 顶上榜</span>
+              <span class="text-xs font-mono font-extrabold mt-0.5">${item.votes}</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.upvoteAnli = function(id) {
+      const target = anliList.find(x => x.id === id);
+      if (target) {
+        target.votes++;
+        renderAnliLeaderboard();
+        addCoins(5, '为同乘神仙安利榜投票');
+      }
+    };
+
+    window.publishNewAnli = function() {
+      const cat = document.getElementById('newAnliCat').value;
+      const st = document.getElementById('newAnliStation').value.trim() || '青年大街站';
+      const content = document.getElementById('newAnliContent').value.trim();
+      if (!content) {
+        showToast('⚠️ 请先填写你要安利的内容！', true);
+        return;
+      }
+      document.getElementById('newAnliContent').value = '';
+      anliList.push({
+        id: Date.now(),
+        cat,
+        station: st,
+        user: '我 (盛京通勤王)',
+        content,
+        votes: 200
+      });
+      renderAnliLeaderboard();
+      addCoins(20, '发布新安利登上沈阳地铁榜');
+    };
+
+    // 实时同乘聊天室
+    let commuterMessages = [
+      { user: '铁西小旋风', room: '全网大厅', text: '早！今天1号线沈阳站往青年大街方向准点率稳得很，6号车厢还有空座！', time: '08:21' },
+      { user: '浑南上班族', room: '全网大厅', text: '2号线奥体中心站进站安检不用排队，大家放心冲~', time: '08:23' },
+      { user: '大帅府邻居', room: '全网大厅', text: '刚在安利榜看到中街B2口麻辣烫，下班准备去打卡！', time: '08:25' }
+    ];
+
+    function renderCommuterChat() {
+      const box = document.getElementById('liveChatRoomBox');
+      box.innerHTML = commuterMessages.map(m => `
+        <div class="glass-card p-2.5 rounded-xl space-y-1">
+          <div class="flex items-center justify-between text-[10px]">
+            <span class="font-bold text-sky-400">@${m.user} <span class="text-slate-500 font-normal">[${m.room}]</span></span>
+            <span class="text-slate-500">${m.time}</span>
+          </div>
+          <div class="text-slate-200">${m.text}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.sendCommuterChat = function() {
+      const inp = document.getElementById('liveChatInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      pushCommuterMessage(txt);
+    };
+
+    window.sendQuickCommuterMsg = function(txt) {
+      pushCommuterMessage(txt);
+    };
+
+    function pushCommuterMessage(txt) {
+      const room = document.getElementById('chatRoomSelect').value;
+      const now = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+      commuterMessages.push({ user: '我 (Lv.3)', room, text: txt, time: now });
+      renderCommuterChat();
+      addCoins(5, '参与同乘聊天室实时路况互动');
+    }
+
+    window.switchChatChannel = function() {
+      const room = document.getElementById('chatRoomSelect').value;
+      showToast('💬 已切换至：' + room);
+    };
+
+    // 短视频流
+    let shortVideos = [
+      { title: '【航拍盛京】沈阳地铁2号线跨浑河段绝美晚霞视角', duration: '00:45', likes: 412 },
+      { title: '【实测】青年大街站1号线换2号线最快步梯走法全记录', duration: '00:32', likes: 538 },
+      { title: '【沈阳早市】地铁10号线北塔站出来直奔超火早市！', duration: '01:10', likes: 629 }
+    ];
+
+    function renderShortVideos() {
+      document.getElementById('shortVideoList').innerHTML = shortVideos.map((v, i) => `
+        <div class="glass-card p-3 rounded-xl flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-slate-200">${v.title}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">▶️ 时长 ${v.duration} · 沈阳同乘热播</div>
+          </div>
+          <button onclick="likeShortVideo(${i})" class="shrink-0 text-xs px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-sky-500/20 text-sky-300 transition">
+            ❤️ ${v.likes}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    window.likeShortVideo = function(idx) {
+      shortVideos[idx].likes++;
+      renderShortVideos();
+      addCoins(5, '点赞沈阳地铁沿线短视频');
+    };
+
+    // ================== 页面 4：AI 出行规划与多轮问答 ==================
+    let aiConversation = [];
+    const aiStreamBox = document.getElementById('aiChatStreamBox');
+
+    // Markdown 渲染：marked 缺失时降级为纯文本，保证任何托管环境都不白屏
+    function renderMd(md) {
+      if (window.marked && typeof window.marked.parse === 'function') return window.marked.parse(md);
+      return String(md == null ? '' : md)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\n/g, '<br>');
+    }
+
+    function appendAiChatBubble(role, markdownText) {
+      const row = document.createElement('div');
+      row.className = `flex gap-3 items-start ${role === 'user' ? 'flex-row-reverse' : ''}`;
+      const avatar = document.createElement('div');
+      avatar.className = role === 'user'
+        ? 'w-7 h-7 rounded-xl bg-slate-700 flex items-center justify-center text-xs font-bold shrink-0'
+        : 'w-7 h-7 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-xs font-bold shrink-0';
+      avatar.textContent = role === 'user' ? '我' : 'AI';
+
+      const bubble = document.createElement('div');
+      bubble.className = role === 'user'
+        ? 'bg-sky-600 text-white rounded-2xl rounded-tr-none px-4 py-2.5 max-w-lg'
+        : 'glass-card rounded-2xl rounded-tl-none px-4 py-3 text-slate-200 max-w-xl w-full space-y-1';
+      bubble.innerHTML = role === 'user' ? markdownText : renderMd(markdownText);
+
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+      aiStreamBox.appendChild(row);
+      aiStreamBox.scrollTop = aiStreamBox.scrollHeight;
+      return bubble;
+    }
+
+    function buildSmartLocalReply(userPrompt) {
+      const from = document.getElementById('aiFromStation').value;
+      const to = document.getElementById('aiToStation').value;
+      const time = document.getElementById('aiPlanTime').value;
+      const pref = document.getElementById('aiPlanPref').value;
+
+      if (userPrompt.includes('机场')) {
+        return `### ✈️ 沈阳北站 ➔ 桃仙机场 最优地铁方案\n- **直达路线**：在 **沈阳北站** 直接乘坐 **沈阳地铁 2 号线（往桃仙机场方向）**，无需换乘直达终点站 **桃仙机场站**。\n- **预计耗时**：约 **52 分钟**（全线准点率 99.7%）。\n- **车厢与时间币建议**：大件行李建议前往 **1 号或 6 号弱冷宽敞车厢**，使用 TimeX 扫码错峰进站可领 **+30 时间币**。`;
+      }
+      if (userPrompt.includes('逛吃') || userPrompt.includes('周末')) {
+        return `### 🍢 沈阳地铁 1/2 号线周末逛吃打卡路线\n1. **上午（历史与早市）**：乘 1 号线至 **怀远门/中街站**，游览沈阳故宫、张学良旧居，打卡中街老边饺子与冰点。\n2. **下午（商圈潮流）**：在 **青年大街站** 换乘 2 号线或前往 **太原街站**，打卡玖伍文化城与特色独立咖啡馆。\n3. **傍晚（浑河晚霞）**：乘 2 号线至 **奥体中心站** 或 **五里河站**，漫步浑河岸边看晚霞。\n- **🪙 时间币福利**：沿途在「安利榜」发布美食打卡可累计获赠 **+60 TXC**！`;
+      }
+      return `### 🧭 地铁管家 AI 沈阳定制出行方案（${from} ➔ ${to}）\n- **计划出发时间**：${time} ｜ **核心策略**：${pref}\n- **班次锁定**：当前站点首班车倒计时 **${formatSec(activeTrains[0].eta)}**，次班车 **${formatSec(activeTrains[1].eta)}**。建议搭乘**次班列车（${activeTrains[1].id}）**，车厢拥挤度下降 **32%**。\n- **站内换乘指引**：请直接前往站台 **1 号或 6 号车厢门** 候车，在 **青年大街站/铁西广场站** 换乘时正对步梯通道，可节省步行时间约 **2 分钟**。\n- **🪙 预计时间币收益**：错峰乘车 **+35 TXC** + AI 规划奖励 **+10 TXC** = **共入账 +45 时间币**！`;
+    }
+
+    async function askDeepSeekEngine(promptText) {
+      appendAiChatBubble('user', promptText);
+      aiConversation.push({ role: 'user', content: promptText });
+      const aiBubble = appendAiChatBubble('assistant', '🤖 正在结合沈阳地铁实时时刻表与时间币规则推演方案...');
+
+      // 静态部署（GitHub Pages 等）下无 Node 后端时，直接使用内置沈阳地铁智能推演引擎
+      if (!String(window.METRO_API_BASE || '').trim()) {
+        setTimeout(() => {
+          const fallbackMd = buildSmartLocalReply(promptText);
+          aiBubble.innerHTML = renderMd(fallbackMd);
+          aiConversation.push({ role: 'assistant', content: fallbackMd });
+          aiStreamBox.scrollTop = aiStreamBox.scrollHeight;
+        }, 450);
+        return;
+      }
+
+      try {
+        const res = await fetch(String(window.METRO_API_BASE).replace(/\/$/, '') + '/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: aiConversation })
+        });
+
+        if (res.ok && res.body) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+          let fullReply = '';
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            const lines = decoder.decode(value).split('\n');
+            for (const line of lines) {
+              if (line.startsWith('data: ') && line !== 'data: [DONE]') {
+                try {
+                  const data = JSON.parse(line.slice(6));
+                  fullReply += data.choices?.[0]?.delta?.content || '';
+                  aiBubble.innerHTML = renderMd(fullReply);
+                  aiStreamBox.scrollTop = aiStreamBox.scrollHeight;
+                } catch {}
+              }
+            }
+          }
+          if (fullReply) {
+            aiConversation.push({ role: 'assistant', content: fullReply });
+            return;
+          }
+        }
+      } catch {}
+
+      // 若未启动 Node.js 后端，无缝切换内置沈阳地铁智能推演引擎
+      setTimeout(() => {
+        const fallbackMd = buildSmartLocalReply(promptText);
+        aiBubble.innerHTML = renderMd(fallbackMd);
+        aiConversation.push({ role: 'assistant', content: fallbackMd });
+        aiStreamBox.scrollTop = aiStreamBox.scrollHeight;
+      }, 450);
+    }
+
+    window.generateAiTripPlan = function() {
+      const from = document.getElementById('aiFromStation').value;
+      const to = document.getElementById('aiToStation').value;
+      const time = document.getElementById('aiPlanTime').value;
+      const pref = document.getElementById('aiPlanPref').value;
+      addCoins(10, '使用 AI 定制沈阳地铁出行方案');
+      askDeepSeekEngine(`我计划在 ${time} 从沈阳地铁【${from}】前往【${to}】，出行偏好为【${pref}】，请给出最佳班次、车厢选择与时间币收益方案。`);
+    };
+
+    window.askPresetQuestion = function(q) {
+      addCoins(5, '向出行 AI 发起咨询');
+      askDeepSeekEngine(q);
+    };
+
+    window.sendAiQuestion = function() {
+      const inp = document.getElementById('aiUserQuestionInput');
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+      addCoins(5, '向出行 AI 发起提问');
+      askDeepSeekEngine(q);
+    };
+
+    window.clearAiChat = function() {
+      aiConversation = [];
+      aiStreamBox.innerHTML = '';
+      appendAiChatBubble('assistant', '对话已重置！你可以随时在左侧定制 **沈阳地铁出行路线**，或直接向我提问。');
+    };
+
+    // ================== 页面 5：时间币商店与任务 ==================
+    const shopCatalog = [
+      { name: '🎫 沈阳地铁单程免单券', desc: '沈阳地铁 1/2/4/9/10 号线全网通用抵扣 1 次', cost: 80, tag: '最受欢迎' },
+      { name: '☕ 沈阳站/青年大街精品咖啡券', desc: '地铁站厅合作咖啡门店免费兑换美式或拿铁 1 杯', cost: 100, tag: '通勤必兑' },
+      { name: '🥟 中街老边饺子 20元代金券', desc: '1号线中街站出站即用，沈阳特色美食联名福利', cost: 120, tag: '盛京美食' },
+      { name: '⚡ VIP 极速换乘导航特权 (30天)', desc: '解锁全网换乘电梯、步梯口秒级实景指引与时间币 1.2 倍加成', cost: 150, tag: '效率神器' }
+    ];
+
+    function renderShopCatalog() {
+      document.getElementById('shopItemsGrid').innerHTML = shopCatalog.map((item, idx) => `
+        <div class="glass-card p-4 rounded-2xl flex flex-col justify-between space-y-3">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-slate-100">${item.name}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">${item.tag}</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">${item.desc}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+            <span class="text-base font-mono font-extrabold text-amber-400">${item.cost} 🪙</span>
+            <button onclick="redeemShopItem(${idx})" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-4 py-1.5 rounded-xl transition">
+              立即兑换
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.redeemShopItem = function(idx) {
+      const item = shopCatalog[idx];
+      if (coinBalance < item.cost) {
+        showToast(`⚠️ 时间币不足（需 ${item.cost} 币），快去「到站预测」或「安利榜」赚取吧！`, true);
+        return;
+      }
+      const code = 'TX-SY' + Math.floor(1000 + Math.random() * 9000);
+      myVouchers.unshift({ name: item.name, code, time: new Date().toLocaleTimeString('zh-CN', { hour12: false }) });
+      addCoins(-item.cost, '兑换 ' + item.name);
+      switchShopSubTab('bag');
+    };
+
+    window.claimTaskCoin = function(amount, title, btn) {
+      addCoins(amount, title);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '已完成 ✓';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-500 font-bold';
+      }
+    };
+
+    window.switchShopSubTab = function(tab) {
+      document.getElementById('coinLedgerBox').classList.toggle('hidden', tab !== 'ledger');
+      document.getElementById('myVoucherBagBox').classList.toggle('hidden', tab !== 'bag');
+      document.getElementById('subTabLedgerBtn').className = tab === 'ledger' ? 'px-3 py-1 rounded-lg bg-sky-600 text-white font-bold' : 'px-3 py-1 rounded-lg text-slate-400 hover:text-white';
+      document.getElementById('subTabBagBtn').className = tab === 'bag' ? 'px-3 py-1 rounded-lg bg-sky-600 text-white font-bold' : 'px-3 py-1 rounded-lg text-slate-400 hover:text-white';
+    };
+
+    // ================== 全局秒级定时器 ==================
+    setInterval(() => {
+      document.getElementById('liveClock').textContent = new Date().toLocaleString('zh-CN', { hour12: false });
+      activeTrains.forEach(t => {
+        if (t.eta > 1) t.eta--;
+        else t.eta = 210;
+      });
+      renderTimetablePage();
+    }, 1000);
+
+    // 初始化所有分页数据
+    onLineChange();
+    refreshCoinDisplays();
+    renderQuizCard();
+    renderAnliLeaderboard();
+    renderCommuterChat();
+    renderShortVideos();
+    renderShopCatalog();
+    appendAiChatBubble('assistant', '你好！我是 **地铁管家智能出行顾问**。你可以通过左侧面板定制错峰路线，或直接向我提问（如换乘秘籍、首末班车、沿线美食等）。');
+  </script>
+<script>// 静态托管留空：走内置演示引擎。若已部署 Node 后端，改成本后端地址，例如 "https://your-api.example.com"
+window.METRO_API_BASE = window.METRO_API_BASE || "";</script>
+</body>
+</html>
