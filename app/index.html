@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>地铁管家 · 沈阳地铁智慧出行与时间银行中枢</title>
+  <title>TimeX时间交易所 · 沈阳地铁智慧出行与时间银行中枢</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script src="../vendor/tailwind.js"></script>
   <script src="../vendor/marked.min.js"></script>
@@ -55,7 +55,7 @@
         </a>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="font-bold text-base tracking-wide">地铁管家 · 沈阳地铁智慧出行</h1>
+            <h1 class="font-bold text-base tracking-wide">TimeX时间交易所 · 沈阳地铁智慧出行</h1>
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30 font-medium">分页旗舰版</span>
           </div>
           <p class="text-xs text-slate-400 hidden sm:block">实时到站表 · 到站预测竞猜 · 聊天安利榜 · DeepSeek AI · 时间币商店</p>
@@ -1116,7 +1116,7 @@
       if (userPrompt.includes('逛吃') || userPrompt.includes('周末')) {
         return `### 🍢 沈阳地铁 1/2 号线周末逛吃打卡路线\n1. **上午（历史与早市）**：乘 1 号线至 **怀远门/中街站**，游览沈阳故宫、张学良旧居，打卡中街老边饺子与冰点。\n2. **下午（商圈潮流）**：在 **青年大街站** 换乘 2 号线或前往 **太原街站**，打卡玖伍文化城与特色独立咖啡馆。\n3. **傍晚（浑河晚霞）**：乘 2 号线至 **奥体中心站** 或 **五里河站**，漫步浑河岸边看晚霞。\n- **🪙 时间币福利**：沿途在「安利榜」发布美食打卡可累计获赠 **+60 TXC**！`;
       }
-      return `### 🧭 地铁管家 AI 沈阳定制出行方案（${from} ➔ ${to}）\n- **计划出发时间**：${time} ｜ **核心策略**：${pref}\n- **班次锁定**：当前站点首班车倒计时 **${formatSec(activeTrains[0].eta)}**，次班车 **${formatSec(activeTrains[1].eta)}**。建议搭乘**次班列车（${activeTrains[1].id}）**，车厢拥挤度下降 **32%**。\n- **站内换乘指引**：请直接前往站台 **1 号或 6 号车厢门** 候车，在 **青年大街站/铁西广场站** 换乘时正对步梯通道，可节省步行时间约 **2 分钟**。\n- **🪙 预计时间币收益**：错峰乘车 **+35 TXC** + AI 规划奖励 **+10 TXC** = **共入账 +45 时间币**！`;
+      return `### 🧭 TimeX时间交易所 AI 沈阳定制出行方案（${from} ➔ ${to}）\n- **计划出发时间**：${time} ｜ **核心策略**：${pref}\n- **班次锁定**：当前站点首班车倒计时 **${formatSec(activeTrains[0].eta)}**，次班车 **${formatSec(activeTrains[1].eta)}**。建议搭乘**次班列车（${activeTrains[1].id}）**，车厢拥挤度下降 **32%**。\n- **站内换乘指引**：请直接前往站台 **1 号或 6 号车厢门** 候车，在 **青年大街站/铁西广场站** 换乘时正对步梯通道，可节省步行时间约 **2 分钟**。\n- **🪙 预计时间币收益**：错峰乘车 **+35 TXC** + AI 规划奖励 **+10 TXC** = **共入账 +45 时间币**！`;
     }
 
     async function askDeepSeekEngine(promptText) {
@@ -1280,7 +1280,7 @@
     renderCommuterChat();
     renderShortVideos();
     renderShopCatalog();
-    appendAiChatBubble('assistant', '你好！我是 **地铁管家智能出行顾问**。你可以通过左侧面板定制错峰路线，或直接向我提问（如换乘秘籍、首末班车、沿线美食等）。');
+    appendAiChatBubble('assistant', '你好！我是 **TimeX时间交易所智能出行顾问**。你可以通过左侧面板定制错峰路线，或直接向我提问（如换乘秘籍、首末班车、沿线美食等）。');
   </script>
 <script>// 静态托管留空：走内置演示引擎。若已部署 Node 后端，改成本后端地址，例如 "https://your-api.example.com"
 window.METRO_API_BASE = window.METRO_API_BASE || "";</script>
